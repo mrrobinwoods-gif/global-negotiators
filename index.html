@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Negotiators</title>
+<meta name="claude:search" content="A 3D negotiation game in English and Spanish. A team runs a Mexican company, flies to eight island clients in 28 days, reads each person's conflict style and answers in three rounds. Good answers build a red bridge across the sea, poor ones leave a gap. Teaches the four intercultural conflict styles: discussion, engagement, accommodation and dynamic. A classroom simulation for teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#10233f;--soft:#4c5d76;--line:#d5dce6;--tint:#eef2f7;--navy:#02305f;--navy2:#0b4683;--red:#d8391f;--redd:#b02a13;--up:#0b7a4b;--D:#1c66ab;--E:#c93a22;--A:#0a7770;--Y:#7446a8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#5fa9c9;color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",Arial,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p,dl,dd{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #ffd2c8;outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.num{font-variant-numeric:tabular-nums}
+.sty{color:var(--k);font-weight:700}
+
+.btn{min-height:46px;padding:10px 20px;border:0;border-radius:23px;background:var(--red);color:#fff;font-weight:700;transition:background .15s,transform .1s}
+.btn:hover{background:var(--redd)}
+.btn:active{transform:translateY(2px)}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.alt:hover{background:var(--tint)}
+.btn:disabled{background:#ccd3dd;color:#5a6678;box-shadow:none;cursor:not-allowed}
+
+/* tools */
+#tools{position:fixed;top:10px;right:12px;display:flex;gap:6px;z-index:30}
+#tools button{height:44px;min-width:44px;padding:0 10px;border:0;border-radius:22px;background:#fff;font-weight:700;display:grid;place-items:center}
+#tools button:hover{background:#dfe8f3}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* start */
+#start{position:fixed;left:0;top:0;bottom:0;width:min(480px,100%);z-index:20;background:var(--navy);color:#fff;padding:clamp(22px,5vh,52px) clamp(20px,3vw,42px);display:flex;flex-direction:column;gap:16px;overflow:auto}
+#start::before,#start::after{content:"";margin:auto}
+#start h1{font:400 clamp(50px,6.2vw,78px)/1.02 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.005em}
+#start .sub{font-size:22px;font-weight:600;color:#cfe2f6;margin-top:6px}
+#start p{max-width:46ch;color:#dbe7f4}
+#start .goal{font-size:19px;line-height:1.4;color:#fff}
+#start .row{display:flex;flex-wrap:wrap;gap:10px}
+#start .btn.alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#start .btn.alt:hover{background:var(--navy2)}
+#start label,#start legend{font-weight:600;font-size:15px;padding:0}
+#start input[type=text]{width:100%;height:46px;margin-top:5px;border:0;border-radius:8px;padding:0 14px;background:#fff;color:var(--ink);font-size:17px;font-weight:600}
+#start fieldset{border:0;margin:0;padding:0}
+.cos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.cos button{min-height:58px;border:0;border-radius:8px;padding:8px 12px;text-align:left;background:var(--navy2);color:#fff;line-height:1.2;font-weight:700}
+.cos button span{display:block;font-weight:500;font-size:14px;color:#d3e3f4;margin-top:2px}
+.cos button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.cos button[aria-pressed=true] span{color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.hint{display:block;font-size:14px;font-weight:400;color:#bfd4ea;margin-top:5px;line-height:1.3}
+#clk{width:100%;min-height:46px;margin-top:5px;border:0;border-radius:8px;background:var(--navy2);color:#fff;font-weight:700}
+#clk[aria-pressed=true]{background:#fff;color:var(--ink)}
+#start small{font-size:14px;color:#a9c3dd}
+
+/* top bar */
+#hud{position:fixed;left:0;right:0;top:0;z-index:14;height:64px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:clamp(14px,2.6vw,40px);padding:0 176px 0 20px}
+#hud .who{max-width:240px;line-height:1.2}
+#hud .who b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud span{font-size:14px;color:#c6d9ed}
+#hud .kv{line-height:1.15;white-space:nowrap}
+#hud .kv b{display:block;font-size:22px;font-weight:800}
+#hud .days{flex:1 1 120px;max-width:320px}
+#hud .days i{display:block;height:9px;border-radius:5px;background:#011d3b;overflow:hidden;margin-top:4px}
+#hud .days u{display:block;height:100%;width:100%;background:#ff7a5c;border-radius:5px;transition:width .7s}
+#hud .days span{color:#fff;font-weight:600;font-size:15px}
+#bFile{border:0;border-radius:20px;min-height:40px;padding:4px 16px;background:var(--navy2);color:#fff;font-weight:700;white-space:nowrap}
+#bFile:hover{background:#155a9f}
+
+/* island labels */
+.pin{position:fixed;left:0;top:0;z-index:12;border:0;border-radius:9px;background:#fff;padding:5px 11px 6px;line-height:1.2;text-align:center;font-weight:700;font-size:15px;box-shadow:0 3px 10px #02305f55;white-space:nowrap;min-height:44px}
+.pin span{display:block;font-size:13.5px;font-weight:500;color:var(--soft)}
+.pin:hover{background:var(--navy);color:#fff}.pin:hover span{color:#dbe7f4}
+.pin.sel{background:var(--red);color:#fff}.pin.sel span{color:#fff}
+.pin.ok{background:var(--navy);color:#fff}.pin.ok span{color:#ffc7ba}
+.pin.no,.pin.far{background:#dfe6ee;color:#44546b;box-shadow:none}
+#pins.flat{position:fixed;inset:84px 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+#pins.flat .pin{position:static;transform:none!important}
+#say{position:fixed;z-index:11;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;border-radius:22px;padding:9px 20px;font-weight:600;max-width:92vw;text-align:center;box-shadow:0 4px 14px #02305f44}
+
+/* card */
+#card{position:fixed;z-index:16;right:18px;top:78px;width:404px;max-height:calc(100% - 96px);background:#fff;border-radius:14px;box-shadow:0 18px 50px #02305f66;display:flex;flex-direction:column;overflow:hidden;animation:deal .34s cubic-bezier(.2,1.1,.3,1)}
+@keyframes deal{from{opacity:0;transform:translateX(50px)}}
+#card>header{padding:12px 20px;color:#fff;background:var(--c,var(--navy));font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+#card .body{padding:16px 20px 8px;overflow:auto}
+#card h2{font-size:22px;line-height:1.2;font-weight:800;text-wrap:balance;margin-bottom:8px}
+#card p{margin:8px 0}
+#card .muted{color:var(--soft);font-size:15px}
+#card .talk{font-size:18.5px;line-height:1.4;font-weight:600;background:var(--tint);border-radius:4px 14px 14px 14px;padding:12px 15px;margin:10px 0 12px}
+#card footer{padding:10px 20px 18px;display:flex;flex-wrap:wrap;gap:10px}
+#card footer .btn{flex:1 1 130px}
+.r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--tint);font-size:15.5px}
+.r b{text-align:right}
+.opts{display:grid;gap:8px;margin:10px 0 8px}
+.opts button{border:2px solid var(--line);border-radius:10px;background:#fff;text-align:left;padding:10px 13px;min-height:48px;line-height:1.35;font-weight:500}
+.opts button:hover{border-color:var(--navy);background:#f5f8fc}
+.opts button:disabled{cursor:default;color:var(--soft);background:#fff;border-color:var(--line)}
+.opts button.good{border-color:var(--up);color:var(--ink);background:#eaf6f0}
+.opts button.bad{border-color:var(--red);color:var(--ink);background:#fdeeea}
+.clue{padding:10px 0 10px 34px;border-bottom:1px solid var(--tint);position:relative}
+.clue svg{position:absolute;left:0;top:11px;width:23px;height:23px;fill:none;stroke:var(--navy2);stroke-width:2;stroke-linecap:round}
+.link{border:0;background:var(--tint);border-radius:9px;min-height:44px;width:100%;font-weight:700;margin:8px 0}
+.link:hover{background:#dfe7f0}.link:disabled{color:#5a6678;cursor:not-allowed}
+.map{display:grid;grid-template-columns:64px 1fr 1fr;gap:5px;font-size:14px;margin:8px 0;align-items:stretch}
+.map>span{display:grid;place-items:center;color:var(--soft);font-weight:600;text-align:center;font-size:13.5px}
+.map button,.map div{border:0;border-radius:9px;min-height:62px;padding:8px 9px;background:color-mix(in srgb,var(--k) 13%,#fff);text-align:left;line-height:1.2;color:var(--ink)}
+.map b{display:block;color:var(--k);font-size:15.5px}
+.map button:hover{background:color-mix(in srgb,var(--k) 26%,#fff)}
+.map .on{background:var(--k)!important;color:#fff}.map .on b{color:#fff}
+.map em{display:inline-block;font-style:normal;font-weight:700;font-size:13px;background:#fff;color:var(--ink);border-radius:9px;padding:0 8px;margin:4px 4px 0 0}
+.rd{border-left:0;background:color-mix(in srgb,var(--k) 11%,#fff);border-radius:9px;padding:8px 12px;font-size:14.5px;margin:4px 0 8px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.rd button{border:0;background:#fff;border-radius:16px;min-height:36px;padding:2px 13px;font-weight:700;font-size:14px;flex:none}
+.brd{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:4px 0 12px}
+.brd i{height:12px;border-radius:3px;background:repeating-linear-gradient(90deg,#d5dce6 0 5px,transparent 5px 10px)}
+.brd .s2{background:var(--red)}.brd .s1{background:repeating-linear-gradient(90deg,#a5713f 0 9px,#8a5a2f 9px 11px)}
+#time{height:7px;border-radius:4px;background:var(--tint);overflow:hidden;margin:0 0 10px}
+#time i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left}
+.big{font-size:30px;font-weight:800;line-height:1.1}
+
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:40;background:#02203fcc;display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet>div{background:#fff;border-radius:14px;width:min(700px,100%);max-height:100%;overflow:auto;padding:26px 28px}
+.sheet h2{font:400 34px/1.08 Anton,Impact,sans-serif;margin-bottom:10px}
+.sheet h3{font-size:18px;margin:20px 0 6px}
+.sheet p{margin:9px 0}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.st div{background:color-mix(in srgb,var(--k) 11%,#fff);border-radius:10px;padding:11px 14px;font-size:15px;line-height:1.35}
+.st b{display:block;color:var(--k);font-size:17px}
+.cl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.3}
+.cl small{font-size:14px;color:var(--soft)}
+.cl b:nth-child(2){text-align:right}
+#win{background:none;place-items:center end;padding:68px 2.4vw 12px}
+#win>div{width:min(560px,100%);box-shadow:0 18px 50px #02305f66}
+.stats{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px;margin:12px 0}
+.stats div{background:var(--tint);border-radius:9px;padding:9px 12px;font-size:14px;line-height:1.25}
+.stats b{display:block;font-size:23px;font-weight:800}
+.bar{display:grid;grid-template-columns:120px 1fr 78px;gap:10px;align-items:center;font-size:15px;padding:4px 0}
+.bar>i{height:14px;border-radius:4px;background:var(--tint);overflow:hidden}
+.bar u{display:block;height:100%;background:var(--k)}
+.bar b{text-align:right}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#emo{position:fixed;left:0;top:0;z-index:13;width:58px;height:58px;pointer-events:none;background:#fff;border-radius:50% 50% 50% 8px;box-shadow:0 4px 12px #02305f55;padding:9px}
+#emo svg{display:block;width:100%;height:100%;fill:none;stroke:var(--k);stroke-width:2.6;stroke-linecap:round}
+#note{position:fixed;z-index:11;right:16px;bottom:16px;max-width:300px;background:#fff;border-radius:8px;padding:9px 13px;font-size:14px}
+
+@media(max-width:940px){
+  #hud{gap:16px;padding:0 164px 0 14px}
+  #hud .who,#hud .br{display:none}
+  #card{left:50%;right:auto;top:auto;bottom:0;width:min(600px,100%);max-height:60%;transform:translateX(-50%);border-radius:14px 14px 0 0;animation-name:sheet}
+  @keyframes sheet{from{transform:translate(-50%,60%)}}
+  #card>header{padding:9px 18px}
+  #card .body{padding:12px 18px 6px}
+  #card h2{font-size:20px}
+  #card .talk{font-size:17px;margin:8px 0;padding:10px 13px}
+  #card footer{padding:8px 18px 14px}
+  #win{place-items:end center;padding:0}
+  #win>div{border-radius:14px 14px 0 0;max-height:70%;padding:20px}
+}
+@media(max-width:620px){
+  #hud{height:98px;flex-wrap:wrap;align-content:center;gap:2px 14px;padding:0 12px}
+  #hud .kv{flex:1 1 100%}
+  #hud .days{flex:1 1 50%;max-width:none}
+  .stats{grid-template-columns:1fr 1fr}.stats>:first-child{grid-column:1/-1}
+  #say{white-space:nowrap}
+  #bFile{order:4;min-height:38px;padding:2px 13px}
+  body.play #tools{top:5px;right:6px;gap:4px}
+  body.play #tools button{height:40px;min-width:40px;padding:0 8px}
+  .pin{font-size:13.5px;padding:3px 7px 4px}.pin span{font-size:13px}
+  #start{top:auto;width:100%;max-height:70%;padding:20px 18px 22px;gap:12px}
+  #start h1{font-size:46px}
+  #start .goal{font-size:17px}
+  .st{grid-template-columns:1fr}
+  .sheet>div{padding:20px 18px}
+  .bar{grid-template-columns:108px 1fr 70px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="tools">
+  <button id="bLang" aria-label="Cambiar a español">ES</button>
+  <button id="bSound" aria-pressed="true" aria-label="Sound"></button>
+  <button id="bHelp" aria-label="How to play">?</button>
+</div>
+
+<main id="start">
+  <div><h1 data-t="title">Global Negotiators</h1><div class="sub" data-t="sub">Cultural bridges</div></div>
+  <div id="s1" style="display:contents">
+    <p class="goal" data-t="goal"></p>
+    <p data-t="more"></p>
+    <div class="row" style="margin-top:4px">
+      <button class="btn" id="bNew" data-t="create"></button>
+      <button class="btn alt" id="bCont" data-t="cont" hidden></button>
+      <button class="btn alt" id="bHow" data-t="how"></button>
+    </div>
+    <small data-t="course"></small>
+  </div>
+  <div id="s2" style="display:contents" hidden>
+    <label><span data-t="team"></span><input type="text" id="fTeam" maxlength="22" autocomplete="off"></label>
+    <fieldset><legend data-t="company"></legend><div class="cos" id="cos"></div></fieldset>
+    <div class="two">
+      <label><span data-t="code"></span><input type="text" id="fCode" maxlength="8" autocomplete="off" style="text-transform:uppercase"><span class="hint" data-t="codeH"></span></label>
+      <div><label for="clk" data-t="clock"></label><button id="clk" aria-pressed="false"></button><span class="hint" data-t="clockH"></span></div>
+    </div>
+    <div class="row" style="margin-top:4px"><button class="btn" id="bGo" data-t="begin"></button></div>
+  </div>
+</main>
+
+<header id="hud" hidden>
+  <div class="who"><b id="hTeam"></b><span id="hCo"></span></div>
+  <div class="kv num"><b id="hVal"></b><span data-t="contracts"></span></div>
+  <div class="kv num br"><b id="hBr"></b><span data-t="bridges"></span></div>
+  <div class="days num"><span id="hDays"></span><i><u id="hBar"></u></i></div>
+  <button id="bFile" data-t="file"></button>
+</header>
+<nav id="pins"></nav>
+<div id="say" hidden></div>
+<section id="card" hidden aria-live="polite"></section>
+<div id="emo" hidden></div>
+<div id="note" hidden></div>
+<div id="help" class="sheet" hidden role="dialog" aria-modal="true"><div id="helpBody"></div></div>
+<div id="win" class="sheet" hidden role="dialog"><div id="winBody" class="num"></div></div>
+
+<script>
+/* =====================================================================
+   1. CONTENT (edit here)
+   Every text is L("English","Español"). {n} becomes the client's name.
+   Styles: D discussion, E engagement, A accommodation, Y dynamic
+   ===================================================================== */
+const L=(en,es)=>({en,es});
+
+const DAYS=28, MEETING=2, CLOCK=60;
+const TIER={6:1,5:.85,4:.65,3:.35};            // bridge points and share of the contract you win
+const BONUS_FIRST=.10, BONUS_LATER=.05, BONUS_FAST=.02;
+const UNUSUAL=3;                               // clients who do not follow the common pattern of their region
+
+const STYLE={
+  D:{n:L("Discussion","Discusión"), ax:L("Direct and calm","Directo y contenido"),
+     sig:L("Says the problem clearly. Trusts facts. Keeps feelings out of it.","Dice el problema con claridad. Confía en los hechos. Deja fuera las emociones."),
+     tip:L("Be clear and calm: facts, dates and a straight answer.","Sé claro y tranquilo: hechos, fechas y una respuesta concreta.")},
+  E:{n:L("Engagement","Compromiso"), ax:L("Direct and expressive","Directo y expresivo"),
+     sig:L("Says the problem clearly, with feeling. Strong emotion shows interest.","Dice el problema con claridad y con emoción. Emocionarse es mostrar interés."),
+     tip:L("Be open and warm: say what you think and show what you feel.","Sé abierto y cálido: di lo que piensas y muestra lo que sientes.")},
+  A:{n:L("Accommodation","Acomodación"), ax:L("Indirect and calm","Indirecto y contenido"),
+     sig:L("Suggests the problem and leaves space. Protects the relationship.","Sugiere el problema y deja espacio. Cuida la relación."),
+     tip:L("Be gentle and calm: leave space, suggest, and never put anyone on the spot.","Sé suave y tranquilo: deja espacio, sugiere y no pongas a nadie en evidencia.")},
+  Y:{n:L("Dynamic","Dinámico"), ax:L("Indirect and expressive","Indirecto y expresivo"),
+     sig:L("Uses stories, humour and other people to make the point, with energy.","Usa historias, humor y a otras personas para decir las cosas, con energía."),
+     tip:L("Be warm and patient: use stories, humour and people you both trust.","Sé cálido y paciente: usa historias, humor y personas de confianza.")}
+};
+
+const COMPANIES=[
+  {k:"bread", n:L("Nube de Pan","Nube de Pan"),       p:L("Bakery","Panadería"), c:"#e0a458"},
+  {k:"block", n:L("Bloque Norte","Bloque Norte"),     p:L("Building blocks","Bloques de construcción"), c:"#8d99a6"},
+  {k:"agave", n:L("Agave Vivo","Agave Vivo"),         p:L("Agave syrup","Miel de agave"), c:"#4f9a78"},
+  {k:"denim", n:L("Mezclilla Noas","Mezclilla Noas"), p:L("Denim","Mezclilla"), c:"#3d6fb0"}
+];
+
+/* Clients in map order (clockwise). v: contract in US$ thousand. home: flight days from Mexico */
+const COUNTRIES=[
+ {id:"us", n:L("United States","Estados Unidos"), sty:"D", v:900, home:1,
+  who:[{n:"Dana Brooks",r:L("Head of purchasing, retail chain","Jefa de compras, cadena de tiendas"),look:{skin:"#8a5a3c",hair:"#1d1613",hs:"bob",top:"#7b2f45",leg:"#2a2a33"}},
+       {n:"Marcus Reed",r:L("Owner, family import business","Dueño de una importadora familiar"),look:{skin:"#e8bd9a",hair:"#8b5a2e",hs:"short",top:"#4c5b6b",leg:"#2f3640",tie:"#b33a2a"}}],
+  q:L("Your meeting is thirty minutes long. How do you begin?","Tu reunión dura treinta minutos. ¿Cómo empiezas?"),
+  o:[L("Friendly small talk for a minute or two, and then the reason for your visit.","Una charla amable de uno o dos minutos y luego el motivo de tu visita."),
+     L("A long lunch first. Business can wait until the coffee.","Primero una comida larga. Los negocios pueden esperar hasta el café."),
+     L("The full history of your company, from the beginning.","La historia completa de tu empresa, desde el principio.")],
+  w:L("In many US offices time is planned closely, so small talk is friendly but short.","En muchas oficinas de Estados Unidos el tiempo está muy medido: la charla es amable, pero corta.")},
+ {id:"de", n:L("Germany","Alemania"), sty:"D", v:750, home:2,
+  who:[{n:"Katrin Vogel",r:L("Technical director","Directora técnica"),look:{skin:"#f0c9ab",hair:"#d8b26a",hs:"bun",top:"#2f5d62",leg:"#2b2f36"}},
+       {n:"Jonas Becker",r:L("Buyer, organic supermarkets","Comprador, supermercados orgánicos"),look:{skin:"#efc6a6",hair:"#5b3a22",hs:"short",top:"#6b7a3e",leg:"#3a342c"}}],
+  q:L("Your train is late. You will arrive ten minutes after the agreed time. What do you do?","Tu tren va tarde. Vas a llegar diez minutos después de la hora acordada. ¿Qué haces?"),
+  o:[L("Say nothing. Ten minutes is not a problem for anyone.","No dices nada. Diez minutos no son problema para nadie."),
+     L("Call now, say when you will arrive, and apologise briefly.","Llamas de inmediato, dices a qué hora llegas y te disculpas brevemente."),
+     L("Explain the whole journey when you walk in.","Al entrar, cuentas todo el viaje con detalle.")],
+  w:L("Being on time is an important sign of respect in German business. A quick call before the hour shows it.","La puntualidad es una muestra importante de respeto en los negocios en Alemania. Una llamada antes de la hora lo demuestra.")},
+ {id:"it", n:L("Italy","Italia"), sty:"E", v:480, home:2,
+  who:[{n:"Chiara Conti",r:L("Founder, design shop","Fundadora de una tienda de diseño"),look:{skin:"#e6b48e",hair:"#2b1a12",hs:"long",top:"#c8452e",dress:1}},
+       {n:"Luca Marino",r:L("Commercial director","Director comercial"),look:{skin:"#dba57c",hair:"#241811",hs:"short",top:"#33507a",leg:"#c9b79b",tie:"#e2a13a"}}],
+  q:L("You write to a senior engineer for the first time. How do you begin the email?","Le escribes por primera vez a alguien con un puesto alto en ingeniería. ¿Cómo empiezas el correo?"),
+  o:[L("With the first name only. It is more friendly.","Solo con su nombre. Es más amigable."),
+     L("With no greeting. Go straight to the offer.","Sin saludo. Directo a la oferta."),
+     L("With the professional title and the surname.","Con su título profesional y su apellido.")],
+  w:L("Titles such as Dottore or Ingegnere are common in Italian business. Use first names when they invite you to.","En los negocios en Italia es común usar títulos como Dottore o Ingegnere. Usa el nombre de pila cuando te inviten a hacerlo.")},
+ {id:"tr", n:L("Türkiye","Turquía"), sty:"Y", v:560, home:2,
+  who:[{n:"Elif Kaya",r:L("Export manager","Gerente de exportaciones"),look:{skin:"#e3b590",hair:"#3a2115",hs:"long",top:"#1f6f78",leg:"#23303a"}},
+       {n:"Emre Demir",r:L("Owner, wholesale company","Dueño de una distribuidora mayorista"),look:{skin:"#d9a47c",hair:"#1c1410",hs:"short",beard:1,top:"#4a3b63",leg:"#2a2833"}}],
+  q:L("You sit down and somebody brings you a small glass of tea. What do you do?","Te sientas y alguien te lleva un vasito de té. ¿Qué haces?"),
+  o:[L("Accept it, say thank you and enjoy a few minutes of conversation.","Lo aceptas, das las gracias y disfrutas unos minutos de conversación."),
+     L("Refuse politely, because you want to start on time.","Lo rechazas con amabilidad, porque quieres empezar a tiempo."),
+     L("Accept it and open your laptop while you drink.","Lo aceptas y abres tu laptop mientras lo tomas.")],
+  w:L("Tea is part of the welcome in Türkiye, and accepting it is a simple way to accept the relationship.","El té es parte de la bienvenida en Turquía. Aceptarlo es una forma sencilla de aceptar la relación.")},
+ {id:"sa", n:L("Saudi Arabia","Arabia Saudita"), sty:"Y", v:980, home:3,
+  who:[{n:"Noura Al Harbi",r:L("Investment director","Directora de inversiones"),look:{skin:"#d7a27b",hs:"hijab",hair:"#26313f",top:"#26313f",robe:1}},
+       {n:"Faisal Al Otaibi",r:L("Chairman, family group","Presidente de un grupo familiar"),look:{skin:"#c98f66",hs:"ghutra",hair:"#1a1512",beard:1,top:"#f4f2ec",robe:1}}],
+  q:L("Your host offers you Arabic coffee in a small cup. What do you do?","Te ofrecen café árabe en una taza pequeña. ¿Qué haces?"),
+  o:[L("Put it on the table for later, next to your papers.","Lo dejas en la mesa para después, junto a tus papeles."),
+     L("Take it with your right hand, and drink it while you talk about family and travel.","Lo tomas con la mano derecha y lo bebes mientras platicas de la familia y del viaje."),
+     L("Ask for a bigger cup with milk.","Pides una taza más grande y con leche.")],
+  w:L("Coffee is a sign of welcome in Saudi Arabia. You take the cup with the right hand, and the conversation is part of the meeting.","El café es señal de bienvenida en Arabia Saudita. La taza se toma con la mano derecha, y la conversación es parte de la reunión.")},
+ {id:"kr", n:L("South Korea","Corea del Sur"), sty:"A", v:640, home:3,
+  who:[{n:"Seo-yeon Park",r:L("Team leader, new products","Líder de equipo, productos nuevos"),look:{skin:"#f1cfae",hair:"#18130f",hs:"bob",top:"#dfe4ea",leg:"#39424e"}},
+       {n:"Min-jun Choi",r:L("Senior buyer","Comprador sénior"),look:{skin:"#ecc7a2",hair:"#14100d",hs:"short",glasses:1,top:"#26405e",leg:"#26303c",tie:"#7ba7c9"}}],
+  q:L("Five people from the client's company enter the room. Who do you greet first?","Cinco personas de la empresa entran a la sala. ¿A quién saludas primero?"),
+  o:[L("The person nearest to you.","A la persona que está más cerca."),
+     L("The person who speaks the best English.","A la persona que habla mejor inglés."),
+     L("The most senior person.","A la persona de mayor rango.")],
+  w:L("Rank matters in many South Korean companies. Greeting the most senior person first shows respect to the whole team.","El rango importa en muchas empresas de Corea del Sur. Saludar primero a la persona de mayor rango muestra respeto a todo el equipo.")},
+ {id:"jp", n:L("Japan","Japón"), sty:"A", v:860, home:2,
+  who:[{n:"Haruka Mori",r:L("Head of partnerships","Jefa de alianzas"),look:{skin:"#f3d2b3",hair:"#17120f",hs:"long",top:"#5a6e8c",leg:"#2b3440"}},
+       {n:"Kenji Tanaka",r:L("General manager","Gerente general"),look:{skin:"#ecc8a4",hair:"#5f5f63",hs:"short",glasses:1,top:"#23272e",leg:"#23272e",tie:"#8c2f39"}}],
+  q:L("Your client gives you a business card. What do you do with it?","Tu cliente te da su tarjeta de presentación. ¿Qué haces con ella?"),
+  o:[L("Put it in your back pocket so you don't lose it.","La guardas en el bolsillo de atrás para no perderla."),
+     L("Take it with both hands, read it and keep it in front of you on the table.","La tomas con las dos manos, la lees y la dejas frente a ti en la mesa."),
+     L("Write the time of your next meeting on the back.","Escribes atrás la hora de la próxima reunión.")],
+  w:L("In Japan a business card represents the person. Both hands and a moment of attention show respect.","En Japón la tarjeta representa a la persona. Usar las dos manos y dedicarle un momento muestra respeto.")},
+ {id:"br", n:L("Brazil","Brasil"), sty:"E", v:520, home:1,
+  who:[{n:"Renata Lopes",r:L("Sales director, food group","Directora de ventas, grupo de alimentos"),look:{skin:"#b47a50",hair:"#2a1a12",hs:"curly",top:"#e0a02a",dress:1}},
+       {n:"Thiago Moura",r:L("Partner, distribution company","Socio de una distribuidora"),look:{skin:"#8f5c3a",hair:"#17110d",hs:"short",beard:1,top:"#2f7d5b",leg:"#d9cdb8"}}],
+  q:L("Fifteen minutes have passed and the talk is still about family and football. What do you do?","Ya pasaron quince minutos y la plática sigue siendo de familia y futbol. ¿Qué haces?"),
+  o:[L("Join in. Talk about your own family and your team.","Te sumas. Hablas de tu familia y de tu equipo."),
+     L("Look at your watch so they notice the time.","Miras tu reloj para que noten la hora."),
+     L("Open the price list and wait for a pause.","Abres la lista de precios y esperas una pausa.")],
+  w:L("In Brazil people often want to know who you are before they talk about the contract.","En Brasil muchas personas quieren saber quién eres antes de hablar del contrato.")}
+];
+
+/* First clues: what you notice before the meeting starts */
+const CLUES={
+  dir:[L("{n}'s first email to you had one line: “Your offer is late. Why?”","El primer correo de {n} tenía una línea: “Tu oferta llegó tarde. ¿Por qué?”"),
+       L("You ask if the hotel is a good one. “No,” says {n}. “It's too far from the office.”","Preguntas si el hotel es bueno. “No”, dice {n}. “Está muy lejos de la oficina”."),
+       L("In the first ten minutes {n} has already said “I don't agree” twice.","En los primeros diez minutos {n} ya dijo dos veces “No estoy de acuerdo”."),
+       L("There is a note on the door from {n}: “New room. Second floor. Nine o'clock.”","Hay una nota de {n} en la puerta: “Otra sala. Segundo piso. A las nueve”.")],
+  ind:[L("You ask {n} if Tuesday is a good day. The answer is: “Tuesday is an interesting day.”","Le preguntas a {n} si el martes es buen día. La respuesta: “El martes es un día interesante”."),
+       L("A colleague tells you, quietly, that {n} was not completely happy with the last supplier.","Alguien del equipo te cuenta, en voz baja, que {n} no quedó del todo a gusto con el proveedor anterior."),
+       L("{n} answers your question with an example, and lets you find the meaning.","{n} responde a tu pregunta con un ejemplo y deja que tú encuentres el significado."),
+       L("{n} never says no. You only notice that one topic keeps disappearing.","{n} nunca dice que no. Solo notas que un tema siempre desaparece.")],
+  cal:[L("{n} hears the best offer of the day and only nods.","{n} escucha la mejor oferta del día y solo asiente."),
+       L("{n}'s voice stays at the same level, even with good news.","La voz de {n} no cambia de tono, ni con las buenas noticias."),
+       L("{n}'s hands stay on the table, next to a closed notebook.","Las manos de {n} siguen sobre la mesa, junto a una libreta cerrada."),
+       L("A phone falls and breaks. {n} picks it up and carries on as if nothing had happened.","Un celular se cae y se rompe. {n} lo recoge y sigue como si nada.")],
+  exp:[L("You hear {n}'s laugh from the lift, before the doors open.","Oyes la risa de {n} desde el elevador, antes de que se abran las puertas."),
+       L("{n} talks with both hands and knocks over a glass of water.","{n} habla con las dos manos y tira un vaso de agua."),
+       L("{n}'s face shows everything: joy, worry and joy again, in one minute.","La cara de {n} lo dice todo: alegría, preocupación y otra vez alegría, en un minuto."),
+       L("{n} greets everybody in the office by name, loudly, with a joke for each one.","{n} saluda a toda la oficina por su nombre, en voz alta, con una broma para cada quien.")]
+};
+
+/* Situations. s: what is happening. q: how each style says it. o: the answer that fits each style.
+   Workshop rounds: presentation, negotiation, closing. No situation repeats inside one game. */
+const ROUNDS=[L("Presentation","Presentación"),L("Negotiation","Negociación"),L("Closing","Cierre")];
+const TOPICS=[[
+ {s:L("They want to know if they can trust your company.","Quieren saber si pueden confiar en tu empresa."),
+  q:{D:L("“We have never worked with you. Give me three reasons to trust your company.”","“Nunca hemos trabajado con ustedes. Dame tres razones para confiar en tu empresa”."),
+     E:L("“I'll be honest: I lost money with a new supplier last year and it still hurts! Convince me!”","“Voy a ser franco contigo: ¡el año pasado perdí dinero con un proveedor nuevo y todavía me duele! ¡Convénceme!”"),
+     A:L("{n} looks at your brochure for a long time. “Your company is... quite new to us.”","{n} mira tu folleto un buen rato. “Su empresa es... bastante nueva para nosotros”."),
+     Y:L("“My uncle once bought a car from a stranger. What a story! The whole family still tells it at every party!”","“Mi tío una vez le compró un coche a un desconocido. ¡Qué historia! ¡La familia todavía la cuenta en cada fiesta!”")},
+  o:{D:L("Give the facts: your years in business, your safety certificates and two clients to call.","Das los datos: tus años en el negocio, tus certificados de seguridad y dos clientes a quienes llamar."),
+     E:L("Say openly how much this deal matters to you, and promise to answer every call yourself.","Dices abiertamente cuánto te importa este trato y prometes contestar tú cada llamada."),
+     A:L("Thank them for their time, leave the documents and invite questions whenever they are ready.","Agradeces su tiempo, dejas los documentos y quedas a la orden para cuando tengan preguntas."),
+     Y:L("Tell the story of your oldest client, and offer to introduce them over dinner.","Cuentas la historia de tu cliente más antiguo y ofreces presentarlos en una cena.")}},
+ {s:L("You finish your presentation and wait for a reaction.","Terminas tu presentación y esperas una reacción."),
+  q:{D:L("“Clear. Two points are missing: delivery dates and guarantees.”","“Claro. Faltan dos puntos: fechas de entrega y garantías”."),
+     E:L("“Wait, wait! I love the first idea. But the second one? No! Let me tell you why!”","“¡Espera, espera! La primera idea me encanta. ¿Pero la segunda? ¡No! ¡Déjame decirte por qué!”"),
+     A:L("Nobody speaks for twenty seconds. Then {n} says: “Thank you. It was very complete.”","Nadie habla durante veinte segundos. Luego {n} dice: “Gracias. Fue muy completa”."),
+     Y:L("“It's like my grandmother's kitchen!” {n} laughs, with both hands in the air. “Too many cooks, you know?”","“¡Es como la cocina de mi abuela!” {n} se ríe con las dos manos en el aire. “Muchos cocineros, ¿me entiendes?”")},
+  o:{D:L("Ask which points are not clear yet, write them down and answer them one by one.","Preguntas qué puntos no quedaron claros, los anotas y los respondes uno por uno."),
+     E:L("Say which part excites you most, and ask them to tell you what they love and what they hate.","Dices qué parte te emociona más y les pides que te digan qué les encanta y qué odian."),
+     A:L("Thank them for listening, leave the slides and say there will be time to look at any part again.","Agradeces su atención, dejas las diapositivas y dices que habrá tiempo para volver a ver cualquier parte."),
+     Y:L("Describe the first time you gave this presentation, when everything went wrong, and see what they say.","Cuentas la primera vez que diste esta presentación, cuando todo salió mal, y ves qué responden.")}},
+ {s:L("You have prepared an agenda for one hour.","Preparaste una agenda para una hora."),
+  q:{D:L("“We have sixty minutes. I suggest price first, then delivery, then questions.”","“Tenemos sesenta minutos. Propongo primero precio, luego entrega y al final preguntas”."),
+     E:L("“Forget the agenda! Tell me what worries you, and I'll tell you what worries me!”","“¡Olvida la agenda! ¡Dime qué te preocupa y yo te digo qué me preocupa a mí!”"),
+     A:L("{n} reads your agenda twice. “It is a very full agenda. We will do our best.”","{n} lee tu agenda dos veces. “Es una agenda muy completa. Haremos lo posible”."),
+     Y:L("The agenda is still closed. {n} is showing you photos of a family wedding, one by one, and acting out the dances.","La agenda sigue cerrada. {n} te enseña fotos de una boda familiar, una por una, e imita los bailes.")},
+  o:{D:L("Agree the order of the points and the time for each one.","Acuerdas el orden de los puntos y el tiempo de cada uno."),
+     E:L("Put the agenda aside and talk openly about what you both want and fear from this deal.","Dejas la agenda a un lado y hablan abiertamente de lo que cada quien quiere y teme de este trato."),
+     A:L("Say the agenda is only a suggestion, and let them choose the pace.","Dices que la agenda es solo una sugerencia y dejas que marquen el ritmo."),
+     Y:L("Start with a story from your trip, full of jokes, and let business arrive little by little.","Empiezas con una anécdota de tu viaje, llena de bromas, y dejas que los negocios lleguen poco a poco.")}},
+ {s:L("You are in the middle of your plan when something changes in the room.","Vas a la mitad de tu plan cuando algo cambia en la sala."),
+  q:{D:L("“Sorry to stop you. What exactly is the next step, and who does it?”","“Perdón que te interrumpa. ¿Cuál es exactamente el siguiente paso y quién lo hace?”"),
+     E:L("{n} stands up. “No, no, that won't work! But this part here? This part is brilliant!”","{n} se levanta. “¡No, no, eso no va a funcionar! ¿Pero esta parte? ¡Esta parte es brillante!”"),
+     A:L("{n} stops taking notes and looks at the table. “Please, continue.”","{n} deja de tomar notas y mira la mesa. “Continúe, por favor”."),
+     Y:L("“It's like a film!” says {n}, winking at a colleague. “A great start! And then... well, you know, the middle!”","“¡Es como una película!”, dice {n}, y le guiña el ojo a alguien de su equipo. “¡Gran comienzo! Y luego... bueno, ya sabes, ¡la parte de en medio!”")},
+  o:{D:L("Stop, summarise your plan in two sentences and ask if they agree with it.","Te detienes, resumes tu plan en dos frases y preguntas si están de acuerdo."),
+     E:L("Step away from the screen and ask them to argue about it with you right now.","Te alejas de la pantalla y les pides discutirlo contigo ahí mismo."),
+     A:L("Pause the slides and offer to look at this part later, with fewer people in the room.","Pausas la presentación y ofreces ver esa parte más tarde, con menos gente en la sala."),
+     Y:L("Make a joke about your own slides, and use it to learn what the room is thinking.","Haces una broma sobre tus propias diapositivas y la aprovechas para descubrir qué piensa la sala.")}},
+ {s:L("They ask about your next five years.","Te preguntan por tus próximos cinco años."),
+  q:{D:L("“I need your sales forecast for five years, including the risks.”","“Necesito tu proyección de ventas a cinco años, con los riesgos”."),
+     E:L("“Five years! Tell me your dream! And tell me what scares you, because something here scares me!”","“¡Cinco años! ¡Cuéntame tu sueño! Y dime qué te da miedo, ¡porque a mí algo de aquí me da miedo!”"),
+     A:L("“Some of our colleagues may have a small question about the future,” says {n}, very quietly.","“Quizá algunos de nuestros colegas tengan una pequeña pregunta sobre el futuro”, dice {n} en voz muy baja."),
+     Y:L("“My cousin planned five years: a house, a dog and a boat! Now there's a boat, and no house! Ha!”","“Mi prima planeó cinco años: ¡casa, perro y lancha! ¡Ahora tiene lancha y no tiene casa! ¡Ja!”")},
+  o:{D:L("Show the figures you have, say which ones are missing and give a date for the rest.","Muestras las cifras que tienes, dices cuáles faltan y das una fecha para el resto."),
+     E:L("Say how much you believe in this company, and what keeps you awake at night.","Dices cuánto crees en esta empresa y qué te quita el sueño."),
+     A:L("Thank them for thinking so far ahead, and offer a short note they can share with their colleagues.","Agradeces que piensen a futuro y ofreces una nota breve que puedan compartir con sus colegas."),
+     Y:L("Describe a party in five years' time, with all of them at your table, and what you are celebrating.","Describes una fiesta dentro de cinco años, con todos ellos en tu mesa, y lo que están celebrando.")}},
+ {s:L("You want to know who makes the final decision.","Quieres saber quién toma la decisión final."),
+  q:{D:L("“I decide on the price. My director signs. You'll have an answer in ten days.”","“Yo decido el precio. Firma mi director. Tendrás respuesta en diez días”."),
+     E:L("“Here we all decide, and we all shout! You'll have to win every one of us!”","“¡Aquí decidimos todos, y todos gritamos! ¡Vas a tener que ganarte a cada uno!”"),
+     A:L("“We will share this with the people upstairs.” {n} closes the folder slowly.","“Lo compartiremos con las personas de arriba”. {n} cierra la carpeta despacio."),
+     Y:L("“First, coffee with my old friend! Everybody listens to him. Even my boss! Even my mother!”","“¡Primero, un café con mi viejo amigo! Todos le hacen caso. ¡Hasta mi jefe! ¡Hasta mi mamá!”")},
+  o:{D:L("Ask who signs and what that person needs to see, and send exactly that tomorrow.","Preguntas quién firma y qué necesita ver, y mañana envías exactamente eso."),
+     E:L("Ask to meet everyone who decides, and tell them face to face why you believe in this.","Pides ver a todas las personas que deciden y les dices, cara a cara, por qué crees en esto."),
+     A:L("Prepare a clear summary that can be passed on, and don't ask when they will decide.","Preparas un resumen claro que puedan compartir y no preguntas cuándo van a decidir."),
+     Y:L("Invite them for a meal with someone you both know, and let that person tell stories about you.","Los invitas a comer con alguien que ambos conocen y dejas que esa persona cuente historias sobre ti.")}},
+ {s:L("They open your sample. The box is broken.","Abren tu muestra. La caja está rota."),
+  q:{D:L("“The product is good. The box is not. It breaks too easily.”","“El producto es bueno. La caja no. Se rompe muy fácil”."),
+     E:L("“This is fantastic! But the box? Horrible! Who designed this? I'm almost angry!”","“¡Esto está buenísimo! ¿Pero la caja? ¡Horrible! ¿Quién la diseñó? ¡Casi me enojo!”"),
+     A:L("“It is very interesting.” {n} moves the broken box a little to one side.","“Es muy interesante”. {n} mueve la caja rota un poco hacia un lado."),
+     Y:L("{n} holds up the box like an actor on a stage. “Poor little box! What a long journey it had!”","{n} levanta la caja como en una obra de teatro. “¡Pobre cajita! ¡Qué viaje tan largo tuvo!”")},
+  o:{D:L("Agree that the box is weak, and explain the change you will make and when.","Aceptas que la caja es débil y explicas qué vas a cambiar y cuándo."),
+     E:L("Admit loudly that you hate this box, and ask them to design a better one with you.","Admites en voz alta que odias esta caja y les pides que diseñen contigo una mejor."),
+     A:L("Replace the box quietly, and mention that a new design is already on its way.","Cambias la caja con discreción y mencionas que ya viene un diseño nuevo."),
+     Y:L("Make the box the hero of a funny story that ends with how strong it becomes.","Conviertes la caja en la heroína de una historia chistosa que termina con lo fuerte que se vuelve.")}},
+ {s:L("They use technical words that your team has never heard.","Usan palabras técnicas que tu equipo nunca había oído."),
+  q:{D:L("“We need EDI, FOB delivery and a three percent SLA penalty. Is that a yes?”","“Necesitamos EDI, entrega FOB y una penalización SLA del tres por ciento. ¿Es un sí?”"),
+     E:L("“EDI, FOB, SLA! We fight about these words every single day! You love them too, admit it!”","“¡EDI, FOB, SLA! ¡Nos peleamos por estas palabras todos los días! ¡A ti también te encantan, admítelo!”"),
+     A:L("“Perhaps the terms are familiar to you,” says {n}, after using six that you don't know.","“Tal vez los términos le sean familiares”, dice {n}, después de usar seis que no conoces."),
+     Y:L("“My team collects letters like children collect stickers! E! D! I! We nearly have the full album!”","“¡Mi equipo junta letras como los niños juntan estampas! ¡E! ¡D! ¡I! ¡Ya casi llenamos el álbum!”")},
+  o:{D:L("Say which terms you don't know and ask for the meaning of each one.","Dices qué términos no conoces y pides el significado de cada uno."),
+     E:L("Admit with a laugh that you are lost, and ask them to explain it as a friend.","Admites entre risas que no entiendes nada y pides que te lo expliquen como amigos."),
+     A:L("Say you would like to study the terms with care, and ask if a written list is possible.","Dices que te gustaría estudiar los términos con calma y preguntas si sería posible una lista escrita."),
+     Y:L("Tell them about a funny misunderstanding you once had, so they can guess that you need help.","Cuentas un malentendido chistoso que tuviste, para que adivinen que necesitas ayuda.")}}
+],[
+ {s:L("They see your price for the first time.","Ven tu precio por primera vez."),
+  q:{D:L("“Your price is twelve percent above our budget. Show me what each part costs.”","“Tu precio está doce por ciento arriba de nuestro presupuesto. Muéstrame cuánto cuesta cada parte”."),
+     E:L("“Twelve percent more? Are you joking? My heart! Come on, we can do better than this!”","“¿Doce por ciento más? ¿Es broma? ¡Mi corazón! ¡Ándale, podemos llegar a algo mejor!”"),
+     A:L("“The price is...” A long pause. “It is something we would need to study with care.”","“El precio es...”. Una pausa larga. “Es algo que tendríamos que estudiar con cuidado”."),
+     Y:L("“My brother took three months to buy a car! Three! In the end the salesman came to his wedding!”","“¡Mi hermano tardó tres meses en comprar un coche! ¡Tres! ¡Al final el vendedor fue a su boda!”")},
+  o:{D:L("Share a table with the cost of each part, and mark where it can go down.","Compartes una tabla con el costo de cada parte y marcas dónde puede bajar."),
+     E:L("Say you feel the price is fair, defend it with passion and ask what they really feel about it.","Dices que el precio te parece justo, lo defiendes con pasión y preguntas qué sienten de verdad."),
+     A:L("Say you understand, leave the number on the table and offer to look at options another day.","Dices que entiendes, dejas el número en la mesa y ofreces ver opciones otro día."),
+     Y:L("Tell them about the longest sale of your life, laugh and order another coffee together.","Cuentas la venta más larga de tu vida, se ríen y piden otro café juntos.")}},
+ {s:L("You propose to deliver the first order in six weeks.","Propones entregar el primer pedido en seis semanas."),
+  q:{D:L("“Six weeks is not realistic. We need ten.”","“Seis semanas no es realista. Necesitamos diez”."),
+     E:L("“Six weeks? You're crazy! I like it! But my team will never forgive me!”","“¿Seis semanas? ¡Es una locura! ¡Me gusta! ¡Pero mi equipo jamás me lo va a perdonar!”"),
+     A:L("“Six weeks would be challenging,” says {n}. “We might need a few more resources.”","“Seis semanas sería un reto”, dice {n}. “Quizá necesitaríamos algunos recursos más”."),
+     Y:L("“My cousin built his kitchen in six weeks! You should see it! The door opens into the fridge!”","“¡Mi primo hizo su cocina en seis semanas! ¡Tienes que verla! ¡La puerta pega con el refri!”")},
+  o:{D:L("Ask how many weeks each step needs, and change the calendar now.","Preguntas cuántas semanas necesita cada paso y cambias el calendario ahora."),
+     E:L("Say you're worried about losing the season, and argue about the date together, out loud.","Dices que te preocupa perder la temporada y discuten la fecha juntos, en voz alta."),
+     A:L("Say your calendar may be too fast, and suggest a slower one as if it were your own idea.","Dices que quizá tu calendario va muy rápido y sugieres uno más lento como si fuera idea tuya."),
+     Y:L("Describe something you once built too fast, and let them say how long good work takes.","Cuentas de algo que hiciste con demasiada prisa y dejas que digan cuánto tarda un buen trabajo.")}},
+ {s:L("The call was at ten o'clock. They join at 10:25.","La llamada era a las diez. Se conectan a las 10:25."),
+  q:{D:L("“I'm twenty five minutes late. My mistake. Can we still finish at eleven?”","“Llegué veinticinco minutos tarde. Es mi error. ¿Aún podemos terminar a las once?”"),
+     E:L("“I'm so sorry! What a terrible morning! I feel awful about this! How are you?”","“¡Mil perdones! ¡Qué mañana tan horrible! ¡Me siento fatal! ¿Tú cómo estás?”"),
+     A:L("“We hope you were not waiting for long.” Nothing more is said about it.","“Esperamos que no haya tenido que esperar mucho”. No se dice nada más."),
+     Y:L("“You will not believe my morning! First the rain! Then the keys! Then the neighbour's cat!” It takes five minutes.","“¡No vas a creer mi mañana! ¡Primero la lluvia! ¡Luego las llaves! ¡Luego el gato de la vecina!” Tarda cinco minutos.")},
+  o:{D:L("Cut the agenda to two points and confirm the time you will finish.","Reduces la agenda a dos puntos y confirmas la hora en que van a terminar."),
+     E:L("Say you were getting worried, say it's forgiven and ask how they are feeling.","Dices que ya te estabas preocupando, que no hay problema y preguntas cómo se sienten."),
+     A:L("Say there is no problem, and later offer another time, in case it is easier for them.","Dices que no hay problema y más tarde ofreces otro horario, por si les acomoda mejor."),
+     Y:L("Tell the story of your own worst morning, with all the voices, and start when the laughter ends.","Cuentas tu peor mañana, con todas las voces, y empiezan cuando acaban las risas.")}},
+ {s:L("You ask them to pay thirty days after each delivery.","Les pides que paguen treinta días después de cada entrega."),
+  q:{D:L("“We pay in sixty days. It's our policy. What would you need to accept that?”","“Pagamos a sesenta días. Es nuestra política. ¿Qué necesitarías para aceptarlo?”"),
+     E:L("“Thirty days? That hurts! You don't trust me? Tell me to my face!”","“¿Treinta días? ¡Eso me duele! ¿No confías en mí? ¡Dímelo a la cara!”"),
+     A:L("“Thirty days is possible, perhaps, in some cases.” {n} doesn't write it down.","“Treinta días es posible, quizá, en algunos casos”. {n} no lo anota."),
+     Y:L("“When my old partner had problems I waited a whole year! A year! And at his party, he cried!”","“¡Cuando mi antiguo socio tuvo problemas, esperé un año entero! ¡Un año! ¡Y en su fiesta lloró!”")},
+  o:{D:L("Propose a date in the middle, and write what each side gains.","Propones una fecha intermedia y escribes qué gana cada parte."),
+     E:L("Explain why late payments scare you, say that you trust them and ask for a promise.","Explicas por qué te asustan los pagos tardíos, dices que confías y pides una promesa."),
+     A:L("Say the date isn't fixed, and find out from a colleague, in private, what is usual.","Dices que la fecha no es fija y averiguas en privado, con un colega, qué es lo habitual."),
+     Y:L("Laugh about a cousin who still owes you money, and ask which mutual friend could support the deal.","Te ríes de un primo que todavía te debe dinero y preguntas qué conocido en común podría respaldar el trato.")}},
+ {s:L("They bring up something that is not in your plan: a smaller size.","Mencionan algo que no está en tu plan: un tamaño más chico."),
+  q:{D:L("“A separate question: can you make a smaller size? Yes or no is enough.”","“Otra pregunta: ¿pueden hacer un tamaño más chico? Con un sí o un no basta”."),
+     E:L("“I have an idea! A smaller size! For schools! Isn't it beautiful? Tell me it's beautiful!”","“¡Tengo una idea! ¡Un tamaño más chico! ¡Para escuelas! ¿No es hermoso? ¡Dime que es hermoso!”"),
+     A:L("“Some of our customers have very little space,” says {n}. “But please, go on with your plan.”","“Algunos de nuestros clientes tienen muy poco espacio”, dice {n}. “Pero siga con su plan, por favor”."),
+     Y:L("“My neighbour cuts everything in half! Everything! Even the newspaper!” {n} looks at your product and grins.","“¡Mi vecino corta todo a la mitad! ¡Todo! ¡Hasta el periódico!” {n} mira tu producto y sonríe.")},
+  o:{D:L("Give the cost and the time for a smaller size, and ask how many they need.","Das el costo y el tiempo de un tamaño más chico y preguntas cuántos necesitan."),
+     E:L("Show how much you like the idea and start drawing it together immediately.","Muestras cuánto te gusta la idea y empiezan a dibujarla juntos de inmediato."),
+     A:L("Mention later, as a small detail, that a smaller size could also be prepared.","Más tarde mencionas, como un detalle, que también se podría preparar un tamaño más chico."),
+     Y:L("Invent a funny customer who would buy the small one, and see if they recognise anybody.","Inventas un cliente chistoso que compraría el tamaño chico y ves si reconocen a alguien.")}},
+ {s:L("They have changed the order three times this month.","Han cambiado el pedido tres veces este mes."),
+  q:{D:L("“I've changed the order again. Here is the new list. Tell me the cost.”","“Cambié el pedido otra vez. Aquí está la nueva lista. Dime el costo”."),
+     E:L("“I know, I know, I changed it again! Don't hate me! I hate it too!”","“¡Ya sé, ya sé, lo cambié otra vez! ¡No me odies! ¡Yo también lo odio!”"),
+     A:L("“There may be one or two small adjustments,” writes {n}. The new list has fourteen.","“Podría haber uno o dos pequeños ajustes”, escribe {n}. La nueva lista tiene catorce."),
+     Y:L("“You should see my playlist! I change it every day, and every day it's perfect!”","“¡Deberías ver mi lista de canciones! ¡La cambio todos los días y todos los días es perfecta!”")},
+  o:{D:L("Send the new cost, and propose one fixed day a week for changes.","Envías el nuevo costo y propones un día fijo a la semana para cambios."),
+     E:L("Admit that the changes frustrate you, and agree to call each other before the next one.","Admites que los cambios te frustran y acuerdan llamarse antes del siguiente."),
+     A:L("Thank them for the list, and ask gently if a short weekly review would help them.","Agradeces la lista y preguntas con tacto si les ayudaría una breve revisión semanal."),
+     Y:L("Say your warehouse now tells jokes about this order, and ask which product always survives.","Dices que en tu bodega ya hacen chistes sobre este pedido y preguntas qué producto siempre sobrevive.")}},
+ {s:L("You need their sales data. It hasn't arrived.","Necesitas sus datos de ventas. No han llegado."),
+  q:{D:L("“I can't share that. It's confidential. What do you need it for?”","“No puedo compartir eso. Es confidencial. ¿Para qué lo necesitas?”"),
+     E:L("“You're asking for my secrets! I don't like it at all! Why do you want them?”","“¡Me estás pidiendo mis secretos! ¡No me gusta nada! ¿Para qué los quieres?”"),
+     A:L("“We are still looking for that document,” says {n}, for the third time this week.","“Seguimos buscando ese documento”, dice {n} por tercera vez en la semana."),
+     Y:L("“You want the recipe? Ha! In my family not even I have the recipe! My aunt sleeps with it!”","“¿Quieres la receta? ¡Ja! ¡En mi familia ni yo tengo la receta! ¡Mi tía duerme con ella!”")},
+  o:{D:L("Explain the exact use, and send a confidentiality agreement to sign.","Explicas el uso exacto y envías un acuerdo de confidencialidad para firmar."),
+     E:L("Say openly what scares you about working without the data, and ask what scares them.","Dices abiertamente qué te asusta de trabajar sin los datos y preguntas qué les asusta a ellos."),
+     A:L("Stop asking for the document, and offer to work with approximate numbers.","Dejas de pedir el documento y ofreces trabajar con números aproximados."),
+     Y:L("Joke about your own company secrets, and ask someone you both trust to speak for you.","Bromeas sobre los secretos de tu propia empresa y pides a alguien de confianza para ambos que hable por ti.")}},
+ {s:L("Someone in your team has said, in public, that their numbers are wrong.","Alguien de tu equipo dijo, en público, que sus números están mal."),
+  q:{D:L("“Your colleague says our numbers are wrong. I disagree. Let's check them.”","“Tu colega dice que nuestros números están mal. No estoy de acuerdo. Vamos a revisarlos”."),
+     E:L("“In front of everyone! I'm really upset, and I want you to know it!”","“¡Enfrente de todos! ¡Me molestó muchísimo y quiero que lo sepas!”"),
+     A:L("“Your colleague is very... energetic.” The room goes quiet.","“Su colega es muy... enérgico”. La sala se queda en silencio."),
+     Y:L("“Your colleague should be on television! What a show! I nearly bought a ticket!” Everybody laughs, except {n}.","“¡Tu colega debería salir en la tele! ¡Qué función! ¡Casi compro boleto!” Todos se ríen, menos {n}.")},
+  o:{D:L("Open both sets of numbers and check them together, line by line.","Abren las dos versiones de los números y las revisan juntos, línea por línea."),
+     E:L("Say openly that you feel terrible about it, and ask them to tell you everything they feel.","Dices abiertamente que te sientes fatal por eso y les pides que te digan todo lo que sienten."),
+     A:L("Say nothing in the room, talk to your colleague alone and send a respectful note later.","No dices nada en la sala, hablas a solas con tu colega y luego envías una nota respetuosa."),
+     Y:L("Make a joke about your own team, then ask a mutual friend to make peace.","Haces una broma sobre tu propio equipo y luego pides a un amigo en común que ayude a hacer las paces.")}}
+],[
+ {s:L("They are almost convinced.","Están casi convencidos."),
+  q:{D:L("“I'm nearly there. One thing is open: is the guarantee one year or two?”","“Casi me convences. Falta una cosa: ¿la garantía es de uno o de dos años?”"),
+     E:L("“I'm so close to saying yes! But something here,” a hand on the heart, “still says no!”","“¡Estoy a nada de decir que sí! ¡Pero algo aquí”, con la mano en el corazón, “todavía dice que no!”"),
+     A:L("“It is a good proposal. We will consider it.” {n} doesn't mention a date.","“Es una buena propuesta. La vamos a considerar”. {n} no menciona ninguna fecha."),
+     Y:L("“The music is ready! The guests are here! And somebody is still looking for the ring!”","“¡La música está lista! ¡Ya llegaron los invitados! ¡Y alguien sigue buscando el anillo!”")},
+  o:{D:L("Ask which point is still open, and answer it in writing.","Preguntas qué punto falta y lo respondes por escrito."),
+     E:L("Ask how they feel about it, listen, and say how much you want to hear a yes.","Preguntas cómo se sienten, escuchas y dices cuántas ganas tienes de oír un sí."),
+     A:L("Say there is no hurry, and ask if you could make anything easier for them.","Dices que no hay prisa y preguntas si hay algo que puedas facilitarles."),
+     Y:L("Tell the story of a client who nearly said no, and watch where they stop laughing.","Cuentas la historia de un cliente que casi dijo que no y observas en qué momento dejan de reírse.")}},
+ {s:L("The contract is on the table.","El contrato está sobre la mesa."),
+  q:{D:L("“Page four, line two. Change “may” to “must” and I'll sign.”","“Página cuatro, línea dos. Cambia “puede” por “debe” y firmo”."),
+     E:L("“A contract! So cold! Look at me and tell me you'll be there when there's a problem!”","“¡Un contrato! ¡Qué frío! ¡Mírame y dime que vas a estar ahí cuando haya un problema!”"),
+     A:L("{n} turns the pages, goes back to page four and stays there. “Everything seems fine.”","{n} pasa las hojas, regresa a la página cuatro y se queda ahí. “Todo parece estar bien”."),
+     Y:L("“My father closed every deal with a long lunch! He lost one contract in forty years, and oh, how he tells it!”","“¡Mi papá cerraba todos los tratos con una comida larga! ¡Perdió un contrato en cuarenta años, y cómo lo cuenta!”")},
+  o:{D:L("Go through the contract line by line, change what is not clear and sign both copies.","Revisan el contrato línea por línea, cambias lo que no esté claro y firman las dos copias."),
+     E:L("Look at them, promise in your own words to be there, and only then offer the pen.","Les miras a los ojos, prometes con tus propias palabras que vas a estar ahí y hasta entonces ofreces la pluma."),
+     A:L("Say your team had doubts about some pages too, and offer to review them before anyone signs.","Dices que tu equipo también tuvo dudas con algunas páginas y ofreces revisarlas antes de firmar."),
+     Y:L("Put the contract away for now, order food and tell funny stories about deals that went wrong.","Guardas el contrato por ahora, piden de comer y cuentas historias chistosas de tratos que salieron mal.")}},
+ {s:L("You hoped for a decision today.","Esperabas una decisión para hoy."),
+  q:{D:L("“No decision today. The board meets on Thursday. I'll write to you on Friday.”","“Hoy no hay decisión. El consejo se reúne el jueves. Te escribo el viernes”."),
+     E:L("“I want to sign now! But my partner will be furious! Help me, what do I say?”","“¡Quiero firmar ya! ¡Pero mi socia se va a poner furiosa! ¡Ayúdame! ¿Qué le digo?”"),
+     A:L("“It would be good to continue this conversation.” {n} thanks you twice.","“Sería bueno continuar esta conversación”. {n} te da las gracias dos veces."),
+     Y:L("“Good bread needs time! Come back on Sunday, eat with us, and we'll see what the week brings!”","“¡El buen pan necesita tiempo! ¡Ven el domingo, come con nosotros y ya veremos qué trae la semana!”")},
+  o:{D:L("Confirm the next date by email, with a one page summary for the people who decide.","Confirmas la siguiente fecha por correo, con un resumen de una página para quienes deciden."),
+     E:L("Say you're disappointed but still excited, and offer to call the others together right now.","Dices que te desilusiona pero que sigues con entusiasmo, y ofreces llamar juntos a los demás ahora mismo."),
+     A:L("Thank them for the conversation, and let them suggest the next date.","Agradeces la conversación y dejas que propongan la siguiente fecha."),
+     Y:L("Joke about how impatient you are, invite them to a family meal and leave the contract at home.","Bromeas sobre tu impaciencia, los invitas a una comida familiar y dejas el contrato en casa.")}},
+ {s:L("They have cancelled the final meeting for the second time.","Cancelaron la reunión final por segunda vez."),
+  q:{D:L("“I cancelled because the test results aren't ready. New date: the 14th, at nine.”","“Cancelé porque los resultados de las pruebas no están listos. Nueva fecha: el 14 a las nueve”."),
+     E:L("“I cancelled again and I feel awful! It's chaos here! Are you angry with me? Say it!”","“¡Cancelé otra vez y me siento fatal! ¡Aquí es un caos! ¿Te enojaste conmigo? ¡Dilo!”"),
+     A:L("“Unfortunately, the week has become difficult.” There is no new date in the message.","“Lamentablemente, la semana se ha complicado”. El mensaje no trae una nueva fecha."),
+     Y:L("“You know football! A match stops for the rain, everybody screams, and then: what a second half!”","“¡Ya sabes cómo es el futbol! ¡Se para el partido por la lluvia, todos gritan, y luego: qué segundo tiempo!”")},
+  o:{D:L("Confirm a new date in writing, and ask what each side needs to have ready.","Confirmas por escrito una nueva fecha y preguntas qué debe tener lista cada parte."),
+     E:L("Say honestly that you were annoyed, and that you still want this to work.","Dices con honestidad que te molestó y que aun así quieres que esto funcione."),
+     A:L("Send kind wishes, ask for nothing and write again next week with a small update.","Mandas buenos deseos, no pides nada y escribes la próxima semana con una breve novedad."),
+     Y:L("Send a funny photo of your empty meeting room, and ask a friend you both know how things are.","Mandas una foto chistosa de tu sala vacía y preguntas a un amigo en común cómo van las cosas.")}},
+ {s:L("One hour before signing, the price comes back.","Una hora antes de firmar, vuelve el tema del precio."),
+  q:{D:L("“Five percent less and we sign today. If not, I have another offer.”","“Cinco por ciento menos y firmamos hoy. Si no, tengo otra oferta”."),
+     E:L("“Five percent! For me! After all these hours together, how can you say no to me?”","“¡Cinco por ciento! ¡Por mí! Después de tantas horas juntos, ¿cómo me vas a decir que no?”"),
+     A:L("“Other companies have been... very generous,” says {n}, and pours you more water.","“Otras empresas han sido... muy generosas”, dice {n}, y te sirve más agua."),
+     Y:L("{n} taps the price with one finger and sings. “The last dance is always the best one!”","{n} toca el precio con un dedo y canta. “¡El último baile siempre es el mejor!”")},
+  o:{D:L("Offer three percent for a larger order, and put it in the contract.","Ofreces tres por ciento a cambio de un pedido mayor y lo pones en el contrato."),
+     E:L("Say that another cut would really hurt you, and fight for a fair price, face to face.","Dices que otro descuento de verdad te dolería y peleas por un precio justo, cara a cara."),
+     A:L("Say you will see what is possible, and include a small extra without speaking about it.","Dices que verás qué se puede hacer e incluyes un pequeño extra sin hablar de ello."),
+     Y:L("Pretend to empty your pockets, laugh together, then find one last present: free delivery.","Finges vaciar tus bolsillos, se ríen juntos y luego encuentras un último regalo: envío gratis.")}},
+ {s:L("They have found a mistake in your invoice.","Encontraron un error en tu factura."),
+  q:{D:L("“Your invoice is wrong. The total should be 48,200. Please correct it.”","“Tu factura está mal. El total debe ser 48,200. Corrígela, por favor”."),
+     E:L("“This invoice! I nearly fell off my chair! What happened here?”","“¡Esta factura! ¡Casi me caigo de la silla! ¿Qué pasó aquí?”"),
+     A:L("“Perhaps we did not understand the invoice,” writes {n}. “Could you help us to read it?”","“Tal vez no entendimos bien la factura”, escribe {n}. “¿Nos podría ayudar a leerla?”"),
+     Y:L("“Your calculator went to a party last night!” {n} sings down the phone. “And it danced until morning!”","“¡Tu calculadora se fue de fiesta anoche!”, canta {n} por teléfono. “¡Y bailó hasta el amanecer!”")},
+  o:{D:L("Say the mistake is yours, send the right total and explain what happened.","Dices que el error es tuyo, envías el total correcto y explicas qué pasó."),
+     E:L("Call them at once, say how embarrassed you are and correct it together on the phone.","Les llamas de inmediato, dices que te da muchísima pena y lo corrigen juntos por teléfono."),
+     A:L("Write that the invoice was not clear, and send a new one without naming the mistake.","Escribes que la factura no era clara y envías una nueva sin nombrar el error."),
+     Y:L("Blame the office cat in a long, silly story, and send a new invoice with a small present.","Le echas la culpa al gato de la oficina con una historia larga y absurda, y envías una nueva factura con un detalle.")}},
+ {s:L("You hear that a rival has visited them.","Te enteras de que un rival los visitó."),
+  q:{D:L("“Yes, we have another offer. It's four percent lower. Why should we choose you?”","“Sí, tenemos otra oferta. Es cuatro por ciento más baja. ¿Por qué elegirte a ti?”"),
+     E:L("“They came, they shouted, I shouted! But I like you more! So fight for this!”","“¡Vinieron, gritaron, grité! ¡Pero tú me caes mejor! ¡Así que pelea por esto!”"),
+     A:L("“We are lucky to have many good friends,” says {n}, when you ask about the visit.","“Tenemos la suerte de contar con muchos buenos amigos”, dice {n} cuando preguntas por la visita."),
+     Y:L("“Two singers and one microphone! What a morning!” {n} is watching your face and enjoying it.","“¡Dos cantantes y un micrófono! ¡Qué mañana!” {n} observa tu cara y lo disfruta.")},
+  o:{D:L("Compare the two offers point by point, including where the rival is better.","Comparas las dos ofertas punto por punto, incluso donde el rival es mejor."),
+     E:L("Say that it worries you, and tell them with all your energy why you are the better partner.","Dices que te preocupa y explicas con toda tu energía por qué eres mejor opción."),
+     A:L("Don't mention the rival again. Show what a long relationship with you would look like.","No vuelves a mencionar al rival. Muestras cómo sería una relación larga contigo."),
+     Y:L("Tell a funny story about a famous rivalry, and remind them of the good times you already share.","Cuentas una historia chistosa sobre una rivalidad famosa y les recuerdas los buenos momentos que ya comparten.")}},
+ {s:L("They are thinking about the months after you sign.","Piensan en los meses después de la firma."),
+  q:{D:L("“I want a monthly report: sales, delays and complaints. One page.”","“Quiero un reporte mensual: ventas, retrasos y quejas. Una página”."),
+     E:L("“No reports! Call me! If something is wrong I want to hear it in your voice!”","“¡Nada de reportes! ¡Llámame! ¡Si algo anda mal, quiero oírlo en tu voz!”"),
+     A:L("“It would be comforting to know how things are going,” says {n}, “if it isn't too much work.”","“Sería tranquilizador saber cómo va todo”, dice {n}, “si no es mucho trabajo”."),
+     Y:L("“My old supplier sent me a card every New Year! Then nothing! I still look in the letterbox! Ha!”","“¡Mi antiguo proveedor me mandaba una tarjeta cada Año Nuevo! ¡Y luego nada! ¡Todavía reviso el buzón! ¡Ja!”")},
+  o:{D:L("Set a fixed day each month for a one page report with the main figures.","Fijas un día al mes para un reporte de una página con las cifras principales."),
+     E:L("Give them your personal number, and say you want to hear everything from them, good and bad.","Les das tu número personal y dices que quieres saber todo de su parte, lo bueno y lo malo."),
+     A:L("Offer a short update each month, so that they never need to ask for one.","Ofreces una breve actualización cada mes, para que nunca tengan que pedirla."),
+     Y:L("Promise a visit, a noisy dinner in the Laguna and a new story each time.","Prometes una visita, una cena ruidosa en La Laguna y una historia nueva cada vez.")}}
+]];
+
+/* How the client reacts */
+const REACT={
+  D:[L("“Good. That answers my question.” {n} moves to the next point.","“Bien. Eso responde mi pregunta”. {n} pasa al siguiente punto."),
+     L("{n} writes one line and looks up. “Fine. I can work with that.”","{n} escribe una línea y levanta la vista. “De acuerdo. Con eso puedo trabajar”."),
+     L("“Thank you for being clear.” It took one minute, and the problem has gone.","“Gracias por la claridad”. Tomó un minuto y el problema desapareció.")],
+  E:[L("“Yes! Now we're really talking!” {n} pulls the chair closer.","“¡Sí! ¡Ahora sí estamos hablando!” {n} acerca la silla."),
+     L("“You see? You care about this too!” {n}'s whole face changes.","“¿Ves? ¡A ti también te importa!” A {n} le cambia toda la cara."),
+     L("You both speak at the same time, loudly, and somehow you agree.","Hablan los dos al mismo tiempo, en voz alta, y de algún modo se ponen de acuerdo.")],
+  A:[L("{n} breathes out, almost smiles and opens the folder again.","{n} respira, casi sonríe y vuelve a abrir la carpeta."),
+     L("“That is very kind of you.” For the first time, {n} asks you a question.","“Es muy amable de su parte”. Por primera vez, {n} te hace una pregunta."),
+     L("Nothing is said out loud, but the next day the problem has been solved.","Nadie dice nada en voz alta, pero al día siguiente el problema está resuelto.")],
+  Y:[L("{n} laughs, tells you one more story, and in the last sentence you hear the real answer.","{n} se ríe, te cuenta otra historia y en la última frase escuchas la verdadera respuesta."),
+     L("“You understand me!” {n} calls two colleagues over to meet you.","“¡Me entiendes!” {n} llama a dos colegas para presentártelos."),
+     L("The joke gets longer, the coffee arrives and the doubt quietly leaves the room.","La broma se alarga, llega el café y la duda sale de la sala sin hacer ruido.")],
+  tooDir:[L("You said out loud what {n} was only suggesting. {n} smiles politely and looks away.","Dijiste en voz alta lo que {n} solo estaba sugiriendo. {n} sonríe con cortesía y mira hacia otro lado."),
+          L("Your answer was very direct for {n}, who had left you a hint, not a question.","Tu respuesta fue muy directa para {n}, que te había dado una pista, no una pregunta."),
+          L("{n} changes the subject. The message was between the lines, and you put it on the table.","{n} cambia de tema. El mensaje estaba entre líneas y tú lo pusiste sobre la mesa.")],
+  tooInd:[L("{n} waits for your point. “So, is that a yes or a no?”","{n} espera a que llegues al punto. “Entonces, ¿es un sí o un no?”"),
+          L("{n} asked for something clear, and your answer went around it.","{n} pidió algo claro y tu respuesta le dio la vuelta."),
+          L("“I think you're not telling me something,” says {n}. Your hint was not understood.","“Creo que no me estás diciendo algo”, dice {n}. Tu indirecta no se entendió.")],
+  tooHot:[L("Your energy felt like pressure. {n} moves back a little.","Tu energía se sintió como presión. {n} se hace un poco para atrás."),
+          L("{n} looks at the clock. All that feeling made the point harder to see.","{n} mira el reloj. Tanta emoción hizo más difícil ver el punto."),
+          L("{n} keeps the same calm voice and waits for you to finish.","{n} mantiene la misma voz tranquila y espera a que termines.")],
+  tooCold:[L("“Do you even care about this?” {n} wanted to see how you feel.","“¿De verdad te importa esto?” {n} quería ver qué sientes."),
+           L("Your calm looked like distance. {n}'s smile gets smaller.","Tu calma pareció distancia. La sonrisa de {n} se hace más pequeña."),
+           L("{n} came with energy and got a very quiet answer.","{n} llegó con energía y recibió una respuesta muy fría.")]
+};
+
+/* =====================================================================
+   2. RULES (no screen code here)
+   The event code decides everything random, so teams with the same code
+   meet the same clients and their results can be compared.
+   ===================================================================== */
+const N=COUNTRIES.length, KEYS=["D","E","A","Y"];
+const isDir=s=>s==="D"||s==="E", isExp=s=>s==="E"||s==="Y";
+let S=null;
+
+function seeded(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h=(h+0x6D2B79F5)|0; let t=Math.imul(h^h>>>15,1|h); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function mix(a,r){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const newCode=()=>[...Array(4)].map(()=>"ABCDEFGHJKLMNPRSTUVWXYZ"[Math.floor(Math.random()*23)]).join("");
+
+function makePlan(code){
+  const r=seeded("GN1"+code), idx=[...Array(N).keys()]; let sty;
+  do{ const odd=new Set(mix(idx,r).slice(0,UNUSUAL)); sty=COUNTRIES.map((c,i)=>odd.has(i)?mix(KEYS.filter(k=>k!==c.sty),r)[0]:c.sty); }while(new Set(sty).size<4);
+  const t=[0,1,2].map(()=>mix(idx,r));
+  return COUNTRIES.map((c,i)=>{ const s=sty[i], a=isDir(s)?"dir":"ind", b=isExp(s)?"exp":"cal";
+    return { w:r()<.5?0:1, s, tp:t.map(x=>x[i]), ord:[0,1,2].map(()=>mix(KEYS,r)), cl:mix([[a,Math.floor(r()*4)],[b,Math.floor(r()*4)]],r), rv:[0,1,2].map(()=>Math.floor(r()*3)), qo:mix([0,1,2],r) }; });
+}
+function newGame(team,comp,code,clock){ return { v:1, team, comp, code, clock, days:DAYS, pos:-1, plan:makePlan(code), done:{}, order:[], cur:null, over:false }; }
+
+const flight=i=>{ if(S.pos<0) return COUNTRIES[i].home; const d=Math.abs(i-S.pos), k=Math.min(d,N-d); return Math.min(3,k); };
+const cost=i=>flight(i)+MEETING;
+const canGo=i=>!S.done[i]&&cost(i)<=S.days;
+const anyLeft=()=>COUNTRIES.some((_,i)=>canGo(i));
+const person=i=>COUNTRIES[i].who[S.plan[i].w];
+const first=i=>person(i).n.split(" ")[0];
+const total=()=>Object.values(S.done).reduce((t,d)=>t+d.val,0);
+const bridges=()=>Object.values(S.done).filter(d=>d.val>0).length;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const topic=(i,k)=>TOPICS[k][S.plan[i].tp[k]];
+
+/* 2 points: right on both axes. 1 point: right on one. 0 points: wrong on both */
+const fit=(client,answer)=>(isDir(client)===isDir(answer)?1:0)+(isExp(client)===isExp(answer)?1:0);
+function reaction(client,answer,v){
+  if(client===answer) return [REACT[client][v]];
+  const o=[]; if(isDir(client)!==isDir(answer)) o.push(REACT[isDir(client)?"tooInd":"tooDir"][v]);
+  if(isExp(client)!==isExp(answer)) o.push(REACT[isExp(client)?"tooCold":"tooHot"][v]); return o;
+}
+function start(i){ S.days-=cost(i); S.cur={ i, step:"arr", k:0, pts:[], pick:[], fixed:[], etq:null, clues:1, read:null, first:null, rep:false, fast:0 }; }
+function answerCustom(o){ const c=S.cur; c.etq=o; if(o===customRight(c.i)) c.clues=2; c.step="arrR"; }
+const customRight=i=>({us:0,de:1,it:2,tr:0,sa:1,kr:2,jp:1,br:0})[COUNTRIES[i].id];
+function watch(){ const c=S.cur; if(c.clues>1||S.days<1) return false; S.days--; c.clues=2; return true; }
+function setRead(k){ const c=S.cur; c.read=k; }
+function answer(key,quick){ const c=S.cur, p=fit(S.plan[c.i].s,key); c.pick[c.k]=key; c.pts[c.k]=p; if(quick) c.fast++; c.step="re"; return p; }
+const canRepair=()=>{ const c=S.cur; return !c.rep&&c.pts[c.k]===0&&S.days>=1; };
+function repair(){ const c=S.cur; S.days--; c.rep=true; c.fixed[c.k]=true; c.pts[c.k]=1; }
+function next(){ const c=S.cur; if(c.k<2){ c.k++; c.step="q"; return; } settle(); c.step="out"; }
+function settle(){
+  const c=S.cur, s=S.plan[c.i].s, share=TIER[sum(c.pts)]||0, b=(c.first===s?BONUS_FIRST:c.read===s?BONUS_LATER:0)+c.fast*BONUS_FAST;
+  c.share=share; c.bonus=share?b:0; c.val=Math.round(COUNTRIES[c.i].v*share*(1+c.bonus));
+}
+function leave(){ const c=S.cur; S.done[c.i]={ pts:c.pts, pick:c.pick, first:c.first, read:c.read, share:c.share, bonus:c.bonus, val:c.val, rep:c.rep }; S.order.push(c.i); S.pos=c.i; S.cur=null; if(!anyLeft()) S.over=true; }
+function byStyle(){ const o={}; for(const k of KEYS) o[k]=[0,0]; for(const i in S.done){ const s=S.plan[i].s; o[s][0]+=sum(S.done[i].pts); o[s][1]+=6; } return o; }
+
+/* =====================================================================
+   3. SCREEN TEXTS
+   ===================================================================== */
+const TX={
+  title:L("Global Negotiators","Negociadores Globales"), sub:L("Cultural bridges","Puentes culturales"),
+  goal:L("Eight clients, 28 days. Read each person, adapt the way you speak and build a bridge back to Mexico.","Ocho clientes, 28 días. Lee a cada persona, adapta tu forma de hablar y construye un puente de regreso a México."),
+  more:L("The country gives you a first guess. The person in front of you gives you the evidence, so watch how they move, listen to how they say things and change your mind when you need to.","El país te da una primera suposición. La persona que tienes enfrente te da la evidencia: observa cómo se mueve, escucha cómo dice las cosas y cambia de opinión cuando haga falta."),
+  create:L("Create your company","Crear tu empresa"), cont:L("Continue game","Continuar partida"), how:L("How to play","Cómo se juega"),
+  course:L("Multicultural Program, PrepaTec Campus Laguna","Programa Multicultural, PrepaTec Campus Laguna"),
+  team:L("Team name","Nombre del equipo"), company:L("Your company","Tu empresa"), code:L("Event code","Código del evento"),
+  codeH:L("Same code, same clients. Share one code to compare teams.","Mismo código, mismos clientes. Compartan uno para comparar equipos."),
+  clock:L("60 second clock","Reloj de 60 segundos"), clockH:L("Quick answers earn a small bonus. Slow ones lose nothing.","Responder rápido da un pequeño bono. Responder lento no quita nada."),
+  begin:L("Start the tour","Comenzar la gira"), contracts:L("Contracts","Contratos"), bridges:L("Bridges","Puentes"), file:L("Trade file","Expediente"),
+  on:L("On","Sí"), off:L("Off","No"), sound:L("Sound","Sonido")
+};
+let lang="en";
+const T=o=>typeof o==="string"?o:o[lang];
+const D=(en,es)=>lang==="en"?en:es;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const usd=k=>"US$"+Math.round(k*1000).toLocaleString("en-US");
+const usk=k=>"US$"+Math.round(k)+"k";
+const dd=n=>n+" "+(n===1?D("day","día"):D("days","días"));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const sw=k=>`<span class="sty" style="--k:var(--${k})">${T(STYLE[k].n)}</span>`;
+
+/* =====================================================================
+   4. SOUND (synthesised, no files)
+   ===================================================================== */
+let ac=null, sonido=true;
+function ctx(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume().catch(()=>{}); return ac; }catch(e){ return null; } }
+function tono(f,d,t="sine",w=0,v=.1,f2){ if(!sonido) return; const c=ctx(); if(!c) return; try{ const o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+w; o.type=t; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+d); g.gain.setValueAtTime(v,t0); g.gain.exponentialRampToValueAtTime(.001,t0+d); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+d+.02);}catch(e){} }
+function ruido(d,w=0,v=.15,fc=1800){ if(!sonido) return; const c=ctx(); if(!c) return; try{ const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0); for(let i=0;i<n;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2); const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=fc; s.buffer=b; g.gain.value=v; s.connect(f); f.connect(g); g.connect(c.destination); s.start(c.currentTime+w);}catch(e){} }
+const son={
+  card:()=>ruido(.09,0,.1,5000), plane:()=>{ ruido(1.4,0,.16,700); tono(110,1.3,"sawtooth",0,.02,190); },
+  steel:()=>{ ruido(.18,0,.4,500); tono(196,.3,"triangle",0,.1); tono(392,.35,"triangle",.08,.08); tono(587,.4,"sine",.16,.07); },
+  wood:()=>{ ruido(.12,0,.35,900); tono(180,.14,"triangle",0,.1); tono(240,.14,"triangle",.13,.07); },
+  fall:()=>{ tono(300,.6,"sawtooth",0,.045,70); ruido(.7,.55,.45,900); },
+  coin:()=>{ tono(988,.1,"sine",0,.09); tono(1319,.24,"sine",.07,.09); }, no:()=>{ tono(247,.25,"triangle",0,.09); tono(196,.4,"triangle",.18,.09); },
+  win:()=>[523,659,784,1047].forEach((f,i)=>tono(f,.4,"triangle",i*.13,.1)), step:i=>tono(300+i*30,.05,"triangle",0,.04)
+};
+
+/* =====================================================================
+   5. 3D WORLD (V keeps empty functions if the device has no 3D)
+   ===================================================================== */
+const V={ ok:false, _:null };
+for(const k of ["mode","company","people","sync","towers","lang","insets","demo","day","emote","pins","pick"]) V[k]=()=>{};
+for(const k of ["section","fly","meet","collapse","win"]) V[k]=async()=>{};
+
+function initWorld(){
+  const TH=THREE, cv=$("gl");
+  const ren=new TH.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});
+  ren.outputEncoding=TH.sRGBEncoding; ren.toneMapping=TH.ACESFilmicToneMapping; ren.toneMappingExposure=1.05;
+  ren.shadowMap.enabled=true; ren.shadowMap.type=TH.PCFSoftShadowMap;
+  let dpr=Math.min(devicePixelRatio||1,2);
+  const sc=new TH.Scene(), cam=new TH.PerspectiveCamera(34,1,.5,700);
+  const col=h=>new TH.Color(h).convertSRGBToLinear();
+
+  /* --- animation --- */
+  const tw=new Set(); const ease={out:t=>1-Math.pow(1-t,3),io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,lin:t=>t,back:t=>1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2),
+    bounce:t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375;}};
+  const anim=(ms,fn,e=ease.out)=>new Promise(res=>{ if(reduced) ms=Math.min(ms,60); tw.add({t0:performance.now(),ms,fn,e,res}); });
+  function tick(now){ for(const a of [...tw]){ const t=Math.min(1,Math.max(0,(now-a.t0)/a.ms)); a.fn(a.e(t),t); if(t>=1){ tw.delete(a); a.res(); } } }
+
+  /* --- parts: coloured shapes joined in one mesh --- */
+  function rbox(w,h,d,r){ const g=new TH.BoxGeometry(1,1,1,5,5,5),p=g.attributes.position,n=g.attributes.normal,H=[w/2,h/2,d/2],v=[0,0,0];
+    for(let i=0;i<p.count;i++){ const q=[p.getX(i),p.getY(i),p.getZ(i)],c=[];
+      for(let a=0;a<3;a++){ const s=Math.sign(q[a]),t=Math.abs(q[a]); v[a]=s*(t>.45?H[a]:t>.25?H[a]-r*.42:H[a]-r); c[a]=Math.max(-(H[a]-r),Math.min(H[a]-r,v[a])); }
+      const x=v[0]-c[0],y=v[1]-c[1],z=v[2]-c[2],l=Math.hypot(x,y,z)||1; p.setXYZ(i,c[0]+x/l*r,c[1]+y/l*r,c[2]+z/l*r); n.setXYZ(i,x/l,y/l,z/l); }
+    return g; }
+  const G={ b:new TH.BoxGeometry(1,1,1), r:rbox(1,1,1,.07), c:new TH.CylinderGeometry(.5,.5,1,22), s:new TH.SphereGeometry(.5,20,14), k:new TH.ConeGeometry(.5,1,20), h:new TH.SphereGeometry(.5,20,10,0,Math.PI*2,0,Math.PI/2),
+    p:(()=>{ const s=new TH.Shape(); s.moveTo(-.5,0); s.lineTo(.5,0); s.lineTo(0,.5); s.closePath(); const g=new TH.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}); g.translate(0,0,-.5); return g; })(),
+    t:new TH.TorusGeometry(.5,.07,8,26) };
+  const mx=new TH.Matrix4(), qx=new TH.Quaternion(), ex=new TH.Euler();
+  const vmat=new TH.MeshStandardMaterial({vertexColors:true,roughness:.68,envMapIntensity:.42}), glow=new TH.MeshBasicMaterial({vertexColors:true});
+  function fuse(parts){ const P=[],N=[],C=[]; for(const [g,c,p,s=1,r=[0,0,0]] of parts){ let q=typeof g==="string"?G[g]:g; q=q.index?q.toNonIndexed():q.clone();
+      const S3=typeof s==="number"?[s,s,s]:s; q.applyMatrix4(mx.compose(new TH.Vector3(...p),qx.setFromEuler(ex.set(...r)),new TH.Vector3(...S3)));
+      const k=col(c),a=q.attributes.position.array,b=q.attributes.normal.array; for(let i=0;i<a.length;i+=3){ P.push(a[i],a[i+1],a[i+2]); N.push(b[i],b[i+1],b[i+2]); C.push(k.r,k.g,k.b); } }
+    const g=new TH.BufferGeometry(); g.setAttribute("position",new TH.Float32BufferAttribute(P,3)); g.setAttribute("normal",new TH.Float32BufferAttribute(N,3)); g.setAttribute("color",new TH.Float32BufferAttribute(C,3)); return g; }
+  function model(parts,lights){ const g=new TH.Group(),m=new TH.Mesh(fuse(parts),vmat); m.castShadow=m.receiveShadow=true; g.add(m); if(lights&&lights.length) g.add(new TH.Mesh(fuse(lights),glow)); return g; }
+  function label(txt,w,h,fg,bg,size=.62){ const c=document.createElement("canvas"); c.width=512; c.height=Math.round(512*h/w); const x=c.getContext("2d"); const draw=t=>{ if(bg){ x.fillStyle=bg; x.fillRect(0,0,c.width,c.height); } else x.clearRect(0,0,c.width,c.height); let f=c.height*size; x.fillStyle=fg; x.textAlign="center"; x.textBaseline="middle"; do{ x.font=`800 ${f}px Barlow,"Segoe UI",Arial,sans-serif`; f*=.94; }while(x.measureText(t).width>c.width*.92); x.fillText(t,c.width/2,c.height*.53); tx.needsUpdate=true; };
+    const tx=new TH.CanvasTexture(c); tx.encoding=TH.sRGBEncoding; tx.anisotropy=8; draw(txt);
+    const m=new TH.Mesh(new TH.PlaneGeometry(w,h),new TH.MeshBasicMaterial({map:tx,transparent:!bg})); m.draw=draw; return m; }
+  G.q=new TH.CylinderGeometry(.3,.5,1,22);
+  const V3=(x,y,z)=>new TH.Vector3(x,y,z);
+
+  /* --- light and sky: the tour goes from morning to dusk --- */
+  const hemi=new TH.HemisphereLight(0xffffff,0xffffff,.6), sun=new TH.DirectionalLight(0xffffff,1.5); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{near:2,far:90}); sun.shadow.bias=-.0005; sun.shadow.normalBias=.04; sun.shadow.radius=3; sc.add(hemi,sun,sun.target);
+  const skyU={a:{value:new TH.Color()},b:{value:new TH.Color()},c:{value:new TH.Color()},s:{value:new TH.Color()},d:{value:V3(.4,.2,-1)}};
+  const sky=new TH.Mesh(new TH.SphereGeometry(500,32,20),new TH.ShaderMaterial({side:TH.BackSide,depthWrite:false,uniforms:skyU,
+    vertexShader:"varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:"uniform vec3 a,b,c,s,d;varying vec3 v;void main(){vec3 n=normalize(v);float h=n.y;vec3 k=mix(c,b,smoothstep(.0,.16,h));k=mix(k,a,smoothstep(.1,.55,h));float g=max(dot(n,normalize(d)),0.);k+=s*(pow(g,900.)*2.5+pow(g,24.)*.4+pow(g,5.)*.12);gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}"}));
+  sc.add(sky); sc.fog=new TH.Fog(0xffffff,60,240);
+  const KEY=[ {a:"#2f86cc",b:"#93cdea",c:"#e6f3f2",s:"#fff3cf",l:"#fff3dc",li:1.55,h:"#d5ebff",g:"#8fb0a4",hi:.74,w:.1},
+              {a:"#3a7fc0",b:"#a9cfe0",c:"#ffe7bf",s:"#ffdc9a",l:"#ffe3b4",li:1.5,h:"#c9def2",g:"#b0a488",hi:.72,w:.4},
+              {a:"#2b3b7a",b:"#b96a88",c:"#ffb27e",s:"#ffb070",l:"#ffb787",li:1.3,h:"#a3aee0",g:"#94707a",hi:.76,w:1} ].map(k=>({...k,a:col(k.a),b:col(k.b),c:col(k.c),s:col(k.s),l:col(k.l),h:col(k.h),g:col(k.g)}));
+  const sea={uD:{value:new TH.Color()},uM:{value:new TH.Color()},uS:{value:new TH.Color()}}, seaA=[col("#0b5f92"),col("#1f9dbb"),col("#8fe0d6")], seaB=[col("#27356e"),col("#4d6f9f"),col("#c9b3b8")];
+  let day=0, dayGoal=0;
+  function light(p){ p=Math.max(0,p); const f=Math.min(1.9999,p*2),i=Math.floor(f),t=f-i,A=KEY[i],B=KEY[i+1],n=k=>A[k]+(B[k]-A[k])*t;
+    for(const k of ["a","b","c","s"]) skyU[k].value.copy(A[k]).lerp(B[k],t); sun.color.copy(A.l).lerp(B.l,t); sun.intensity=n("li"); hemi.color.copy(A.h).lerp(B.h,t); hemi.groundColor.copy(A.g).lerp(B.g,t); hemi.intensity=n("hi");
+    sc.fog.color.copy(A.c).lerp(B.c,t); glow.color.setScalar(.6+n("w")*1.1); const q=Math.max(0,p*1.5-.5); [sea.uD,sea.uM,sea.uS].forEach((u,j)=>u.value.copy(seaA[j]).lerp(seaB[j],q)); }
+  { const e=new TH.Scene(),g=new TH.SphereGeometry(10,24,16),p=g.attributes.position,c=[]; const lo=col("#3f7f95"),mi=col("#f3ead6"),hi=col("#6fb0e0"),k=new TH.Color();
+    for(let i=0;i<p.count;i++){ const y=p.getY(i)/10; if(y<0) k.copy(mi).lerp(lo,Math.min(1,-y*3)); else k.copy(mi).lerp(hi,Math.min(1,y*1.8)); c.push(k.r,k.g,k.b); }
+    g.setAttribute("color",new TH.Float32BufferAttribute(c,3)); e.add(new TH.Mesh(g,new TH.MeshBasicMaterial({vertexColors:true,side:TH.BackSide})));
+    const lamp=new TH.Mesh(new TH.SphereGeometry(1.4),new TH.MeshBasicMaterial({color:new TH.Color(9,8,6.5)})); lamp.position.set(-5,6,4); e.add(lamp);
+    const pm=new TH.PMREMGenerator(ren); sc.environment=pm.fromScene(e,.03).texture; }
+
+  /* --- layout: Mexico in the middle, eight clients around it --- */
+  const R=11.8, A0=3.3, RI=2.35, LEN=R-2.15-A0, ang=i=>(-22.5+45*i)*Math.PI/180, dir=i=>V3(Math.sin(ang(i)),0,-Math.cos(ang(i)));
+  const arch=s=>.47+.62*Math.sin(Math.PI*Math.max(0,Math.min(1,s)));
+  const R0=(()=>{ let s=11; return ()=>{ s=(s*16807)%2147483647; return s/2147483647; }; })();
+
+  /* --- sea --- */
+  const uT={value:0}, uI={value:[V3(0,0,3.55),...COUNTRIES.map((_,i)=>{ const d=dir(i); return V3(d.x*R,d.z*R,RI+.12); })]};
+  const water=new TH.MeshStandardMaterial({color:0xffffff,roughness:.2,envMapIntensity:.75});
+  water.onBeforeCompile=s=>{ Object.assign(s.uniforms,sea,{uT,uI});
+    s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vW;").replace("#include <fog_vertex>","#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;");
+    s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vW;uniform float uT;uniform vec3 uI[9];uniform vec3 uD,uM,uS;")
+     .replace("#include <color_fragment>",`float d=1e3;for(int i=0;i<9;i++)d=min(d,length(vW.xz-uI[i].xy)-uI[i].z);
+      d+=sin(vW.x*1.7+uT*.9)*.1+sin(vW.z*2.1-uT*.7)*.1+sin((vW.x+vW.z)*3.3+uT*1.1)*.05;
+      vec3 wc=mix(uS,uM,smoothstep(0.,1.7,d));wc=mix(wc,uD,smoothstep(1.1,6.5,d));
+      wc*=.96+.05*sin(vW.x*.35+sin(vW.z*.22)*2.);
+      float fo=smoothstep(.17,.03,abs(d-.1))+.5*smoothstep(.06,0.,abs(d-.55-.16*sin(uT*.8)));
+      diffuseColor.rgb=mix(wc,vec3(1.),clamp(fo,0.,1.)*.85);`)
+     .replace("#include <normal_fragment_maps>",`{vec2 q=vW.xz;float k=exp(-length(vViewPosition)*.02);
+      vec2 g=vec2(.9,.35)*cos(dot(q,vec2(.9,.35))*1.5+uT*1.1)*.05+vec2(-.4,.95)*cos(dot(q,vec2(-.4,.95))*2.3+uT*1.4)*.05+vec2(.7,-.75)*cos(dot(q,vec2(.7,-.75))*4.3+uT*2.)*.045+vec2(.2,1.)*cos(dot(q,vec2(.2,1.))*7.1-uT*2.3)*.03;
+      normal=normalize((viewMatrix*vec4(normalize(vec3(-g.x*k*2.2,1.,-g.y*k*2.2)),0.)).xyz);}`); };
+  { const g=new TH.PlaneGeometry(1000,1000); g.rotateX(-Math.PI/2); const m=new TH.Mesh(g,water); m.receiveShadow=true; sc.add(m); }
+
+  /* --- islands --- */
+  function isle(r,land,sand,cliff){ const mk=(rt,rb,h,y,c,w)=>{ const g=new TH.CylinderGeometry(rt,rb,h,40,1),p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),k=1+w*(Math.sin(a*3+r)*.5+Math.sin(a*5+2)*.35+Math.sin(a*8+r*3)*.2); p.setX(i,x*k); p.setZ(i,z*k); } const q=g.toNonIndexed(); q.computeVertexNormals(); return [q,c,[0,y,0]]; };
+    return [mk(r+.06,r+.42,.42,.06,sand,.035),mk(r-.16,r+.02,.26,.33,cliff,.035),mk(r-.22,r-.16,.08,.44,land,.035)]; }
+  const palm=(x,z,h=1.2,s=1)=>{ const p=[["c","#9a7650",[x,.45+h/2,z],[.09,h,.09],[0,0,.07]]]; for(let i=0;i<7;i++){ const a=i/7*6.283; p.push(["s",i%2?"#3f8f55":"#53a565",[x+Math.cos(a)*.27*s,.45+h-.02,z+Math.sin(a)*.27*s],[.62*s,.06,.17*s],[0,-a,-.42]]); } return p; };
+  const fir=(x,z,s=1)=>[["c","#6b4a33",[x,.55,z],[.09*s,.25,.09*s]],["k","#2f6b4a",[x,.45+.42*s,z],[.58*s,.6*s,.58*s]],["k","#3b7d57",[x,.45+.74*s,z],[.44*s,.5*s,.44*s]],["k","#4a8f66",[x,.45+1.02*s,z],[.28*s,.4*s,.28*s]]];
+  const tree=(x,z,c,c2,s=1)=>[["c","#6d4c3a",[x,.45+.22*s,z],[.09*s,.5*s,.09*s]],["s",c,[x,.45+.62*s,z],.62*s],["s",c2,[x+.2*s,.45+.52*s,z+.12*s],.42*s],["s",c2,[x-.2*s,.45+.56*s,z-.05*s],.4*s]];
+  function block(x,z,w,h,d,c,lit){ const p=[["r",c,[x,.45+h/2,z],[w,h,d]]]; for(let f=0;f<Math.floor((h-.2)/.24);f++) for(const [ww,dd,ox,oz] of [[w*.78,.02,0,d/2+.005],[.02,d*.78,w/2+.005,0],[.02,d*.78,-w/2-.005,0]]) lit.push(["b",(f*7+Math.round(x*9))%4?"#cfe6f2":"#ffe2a0",[x+ox,.45+.24+f*.24,z+oz],[ww,.1,dd]]); return p; }
+  const house=(x,z,w,h,d,c,roof,ry=0)=>[["r",c,[x,.45+h/2,z],[w,h,d],[0,ry,0]],["p",roof,[x,.44+h,z],[w*1.16,h*.75,d*1.12],[0,ry,0]],["b","#4b3b35",[x+Math.sin(ry)*d*.505,.45+h*.24,z+Math.cos(ry)*d*.505],[w*.2,h*.46,.03],[0,ry,0]]];
+  const LAND={
+    us(l){ return [isle(RI,"#8fb56a","#ead9ad","#b79a6c"),block(-1.05,-.7,.62,2.5,.62,"#7ea9c4",l),block(-.2,-1.25,.8,1.7,.6,"#c9b48e",l),block(.62,-.75,.72,2.9,.66,"#e6dcc4",l),[["r","#d8cbae",[.62,3.6,-.75],[.48,.6,.44]],["r","#d8cbae",[.62,4.05,-.75],[.28,.4,.26]],["c","#9aa3ab",[.62,4.6,-.75],[.05,.9,.05]]],block(1.42,-.2,.58,1.1,.6,"#a7543f",l),
+      [["c","#8a5b3c",[1.42,2.05,-.2],[.36,.34,.36]],["k","#5c4030",[1.42,2.32,-.2],[.42,.22,.42]],["c","#444",[1.3,1.72,-.1],[.03,.4,.03]],["c","#444",[1.54,1.72,-.3],[.03,.4,.03]]],tree(-1.65,.35,"#5d9a55","#74b068",.8),tree(1.55,.75,"#5d9a55","#74b068",.7)].flat(); },
+    de(l){ const p=[isle(RI,"#7fae63","#e4d6ad","#a89067"),house(-1.3,-.35,.72,.7,.8,"#f7efdf","#b4492f",.5),house(-1.02,-1.15,.7,.85,.7,"#f2dfb8","#9c3e29",.2),house(1.38,-.5,.72,.75,.8,"#f7efdf","#b4492f",-.5),fir(1.55,.45,.8),fir(-1.7,.5,.9),fir(.95,-1.5,1),fir(.4,-1.75,.8)].flat();
+      for(let i=0;i<6;i++) p.push(["c","#e8dcc0",[-.75+i*.3,.98,-.75],[.13,1,.13]]); p.push(["r","#d9caa8",[0,.5,-.75],[1.9,.12,.5]],["r","#e8dcc0",[0,1.56,-.75],[1.9,.2,.5]],["r","#d9caa8",[0,1.76,-.75],[1.4,.2,.42]],["r","#5f8f86",[0,1.98,-.75],[.5,.24,.3]]); for(const x of [-.2,-.07,.07,.2]) p.push(["s","#5f8f86",[x,2.18,-.68],[.09,.2,.22]]);
+      for(const [x,z,r] of [[-1.3,-.35,.5],[1.38,-.5,-.5]]) for(const o of [-.2,.2]) p.push(["b","#6a4128",[x+Math.cos(r)*o+Math.sin(r)*.41,.8,z-Math.sin(r)*o+Math.cos(r)*.41],[.05,.66,.02],[0,r,0]]); return p; },
+    it(l){ const p=isle(RI,"#a3b466","#ecdcb2","#c2a06d"),t=-.085; for(let k=0;k<8;k++){ const h=k*.36; p.push(["c",k%2?"#f7f2e6":"#efe7d6",[-.55-Math.sin(t)*h,.62+Math.cos(t)*h,-.75],[k===7?.6:.78,.32,k===7?.6:.78],[0,0,t]],["c","#cfc3a8",[-.55-Math.sin(t)*(h+.18),.62+Math.cos(t)*(h+.18),-.75],[k===7?.66:.9,.05,k===7?.66:.9],[0,0,t]]); }
+      for(let k=1;k<7;k++) for(let j=0;j<9;j++){ const a=j/9*6.283; p.push(["b","#8d8069",[-.55-Math.sin(t)*k*.36+Math.cos(a)*.385,.62+k*.36,-.75+Math.sin(a)*.385],[.08,.2,.08],[0,-a,0]]); }
+      return p.concat(house(.85,-1,.95,.75,.8,"#e9a970","#b4553a",-.15),house(1.55,-.25,.62,.6,.7,"#f1cf94","#b4553a",-.6),[[-1.6,-.1,1],[-1.75,.5,.8],[.2,-1.65,1.1],[1.6,.65,.75]].flatMap(([x,z,s])=>[["s","#3f6b46",[x,.5+.62*s,z],[.3*s,1.35*s,.3*s]],["c","#6b4a33",[x,.5,z],[.07,.2,.07]]])); },
+    tr(l){ const p=isle(RI,"#d9b98a","#efdfb6","#c59a6b"); for(const [x,z,h,r] of [[-1.3,-.6,1.7,.75],[-.65,-1.35,2.1,.8],[1.45,-.75,1.4,.7],[-1.6,.35,.9,.5],[1.75,.25,.8,.45]]) p.push(["k","#e6c79a",[x,.45+h/2,z],[r,h,r]],["k","#a97a52",[x,.45+h*.88,z],[r*.42,h*.32,r*.42]],["b","#6b4a33",[x,.45+h*.25,z+r*.36],[.1,.17,.06]]);
+      p.push(["c","#cdbb9d",[.45,1.35,-1.05],[.8,1.8,.8]],["c","#b7a486",[.45,2.28,-1.05],[.94,.14,.94]],["c","#cdbb9d",[.45,2.5,-1.05],[.7,.32,.7]],["k","#4f6f86",[.45,3.05,-1.05],[.86,.85,.86]]); for(let j=0;j<8;j++){ const a=j/8*6.283; l.push(["b","#ffe2a0",[.45+Math.cos(a)*.345,2.5,-1.05+Math.sin(a)*.345],[.1,.18,.1],[0,-a,0]]); } return p; },
+    sa(l){ const p=isle(RI,"#e6c896","#f1dfb4","#cfa673"); p.push(["r","#7fb0c9",[-.35,1.5,-1.05],[1,2.1,.46]],["r","#7fb0c9",[-.74,3,-1.05],[.24,1.3,.4],[0,0,-.06]],["r","#7fb0c9",[.04,3,-1.05],[.24,1.3,.4],[0,0,.06]],["r","#dfeaf0",[-.35,3.58,-1.05],[.94,.13,.3]]); for(let f=0;f<8;f++) l.push(["b",f%3?"#d8ecf5":"#ffe2a0",[-.35,.8+f*.24,-.815],[.8,.08,.01]]);
+      p.push(["r","#c8925f",[1.15,.85,-.75],[1.15,.8,.85]],["r","#c8925f",[1.6,1.1,-1],[.42,1.3,.42]],["b","#5b3a24",[1.15,.68,-.32],[.24,.42,.03]]); for(let i=0;i<5;i++){ p.push(["k","#f6ecd6",[.72+i*.215,1.33,-.4],[.15,.2,.12]]); l.push(["b","#ffd68c",[.72+i*.215,1.02,-.322],[.07,.1,.01]]); }
+      p.push(["s","#eed3a3",[-1.6,.44,-.2],[1.1,.36,.8]],["s","#eed3a3",[1.7,.44,.4],[.9,.26,.6]]); return p.concat(palm(-1.45,.55,1.2),palm(-1.8,-.35,1.5),palm(1.75,.35,1)); },
+    kr(l){ const p=isle(RI,"#86b06e","#e8dab0","#a8946c"); p.push(["s","#5f9a5c",[-.6,.4,-1.05],[2.2,1.7,1.5]],["c","#eef1f3",[-.6,1.95,-1.05],[.22,1.6,.22]],["c","#d6dde2",[-.6,2.72,-1.05],[.62,.2,.62]],["c","#7f95a4",[-.6,2.9,-1.05],[.46,.2,.46]],["c","#d8391f",[-.6,3.5,-1.05],[.07,1.1,.07]]); for(let j=0;j<8;j++){ const a=j/8*6.283; l.push(["b","#ffe2a0",[-.6+Math.cos(a)*.24,2.9,-1.05+Math.sin(a)*.24],[.08,.1,.08],[0,-a,0]]); }
+      for(const [x,z,w,r] of [[1.15,-.85,1.25,-.3],[-1.45,.2,.8,.7]]){ const c=Math.cos(r),s=Math.sin(r); p.push(["r","#d5cdbd",[x,.5,z],[w*1.05,.12,.85],[0,r,0]],["r","#f6f1e6",[x,.8,z],[w*.86,.52,.62],[0,r,0]],["p","#3c4450",[x,1.04,z],[w*1.22,.55,1.02],[0,r,0]],["r","#2f3640",[x,1.06,z],[w*1.26,.06,1.06],[0,r,0]]); for(const o of [-.4,-.13,.13,.4]) p.push(["c","#a2432f",[x+c*o*w+s*.36,.8,z-s*o*w+c*.36],[.06,.5,.06]]); for(const o of [-.63,.63]) p.push(["b","#2f3640",[x+c*o*w,1.12,z-s*o*w],[.18,.05,1.06],[0,r,o>0?.45:-.45]]); }
+      return p.concat(fir(1.75,.35,.7),tree(.45,-1.65,"#d9713e","#e58f4b",.9),tree(1.9,-.3,"#d9713e","#e58f4b",.6)); },
+    jp(l){ const p=isle(RI,"#93b873","#eadcb4","#a8946c"); p.push(["k","#6582a8",[-.45,1.55,-1.05],[2.7,2.3,1.9]],["k","#f7fafc",[-.45,2.36,-1.05],[.86,.72,.62]]); for(let k=0;k<6;k++){ const w=.66-.1*k; p.push([k%2?"b":"b",k%2?"#fbf6ee":"#d8391f",[1.1,.72+k*.42,-.7],[w,.4,w]]); } p.push(["r","#fbf6ee",[1.1,1.98,-.7],[.5,.16,.5]],["c","#d8391f",[1.1,3.45,-.7],[.06,.9,.06]]); for(let k=0;k<5;k++) l.push(["b","#ffe2a0",[1.1,.9+k*.42,-.7],[.5-.09*k,.04,.68-.1*k]]);
+      p.push(["r","#f3ead8",[-1.45,.75,.2],[.7,.55,.6]],["p","#4a525e",[-1.45,1,.2],[.98,.4,.86]]); return p.concat(tree(1.75,.3,"#f3b6c8","#f8cdd9",.85),tree(-.1,-1.85,"#f3b6c8","#f8cdd9",.8),tree(-1.9,-.45,"#f3b6c8","#f8cdd9",.75),tree(.35,-.35,"#f3b6c8","#f8cdd9",.6)); },
+    br(l){ const p=isle(RI,"#6fab5c","#f0dfb0","#b79a6c"); p.push(["s","#6f7f66",[-.75,1,-1],[1.35,4.2,1.25]],["s","#5f8f5a",[-.75,.55,-.95],[1.75,1.7,1.55]],["s","#6f8a62",[.95,.55,-1.15],[1.5,1.9,1.2]],["c","#333",[.1,2.3,-1.05],[.02,1.95,.02],[0,0,.94]],["r","#d8391f",[.2,2.1,-1.05],[.26,.2,.2]]);
+      ["#f2b23c","#3f8fc0","#e2603f","#f4e3bd","#59a889"].forEach((c,j)=>p.push(["r",c,[.55+(j%3)*.42,.68+(j>2?.36:0),-.35-(j>2?.35:0)],[.38,.46+(j%2)*.12,.36]],["b","#4b3b35",[.55+(j%3)*.42,.6+(j>2?.36:0),-.16-(j>2?.35:0)],[.09,.2,.02]])); return p.concat(palm(-1.55,.45,1.3),palm(-1.85,-.1,1),palm(1.75,.45,1.15)); }
+  };
+  const land=[], isl=[], brg=[], sink=[];
+  COUNTRIES.forEach((c,i)=>{ const g=new TH.Group(),d=dir(i),lit=[],m=model(LAND[c.id](lit),lit); m.position.copy(d).multiplyScalar(R); m.rotation.y=Math.atan2(-d.x,-d.z); g.add(m); m.traverse(o=>o.userData.i=i);
+    const b=new TH.Group(); b.position.copy(d).multiplyScalar(A0); b.rotation.y=Math.atan2(d.x,d.z); g.add(b); sc.add(g); land.push(g); isl.push(m); brg.push(b); sink.push(0); });
+  const balloons=[["#d8391f","#fff3df",-1.1,3.3,.5],["#1c66ab","#ffd27a",1.35,2.9,.35],["#e0a02a","#fff3df",.1,4.3,-.7]].map(([a,b,x,y,z],j)=>{ const p=[["s",a,[0,0,0],[.86,.95,.86]],["r","#8a5a34",[0,-.72,0],[.2,.16,.2]],["k",a,[0,-.42,0],[.46,.4,.46],[Math.PI,0,0]]]; for(let k=0;k<6;k++){ const t=k/6*6.283; p.push(["s",b,[Math.cos(t)*.06,0,Math.sin(t)*.06],[.79,.93,.3],[0,-t,0]]); } const m=model(p); m.scale.setScalar(.85); m.position.set(x,y,z); m.userData.y=y; isl[3].add(m); return m; });
+
+  /* --- Mexico --- */
+  const hub=new TH.Group(); sc.add(hub);
+  { const l=[],p=[...isle(3.5,"#d8b27c","#eedbab","#bd8c5b")]; for(let k=0;k<6;k++) p.push(["r",k%2?"#dcc094":"#e6cda3",[-.55,.62+k*.27,-.75],[2-k*.29,.28,2-k*.29]]); for(let k=0;k<6;k++) p.push(["b","#f2e2c2",[-.55,.6+k*.27,.3-k*.145],[.42,.26,.16]]); p.push(["r","#e6cda3",[-.55,2.3,-.75],[.42,.38,.42]],["b","#6b4a33",[-.55,2.26,-.53],[.14,.24,.02]]);
+    [[-1.75,.6,"#e2603f"],[-1.45,1.25,"#f2b23c"],[-.75,1.65,"#2f8f9a"],[1.95,-.55,"#d14d86"],[1.6,-1.25,"#f2b23c"]].forEach(([x,z,c],j)=>{ p.push(["r",c,[x,.8,z],[.6,.72,.56]],["r","#fbf3e2",[x,1.17,z],[.66,.06,.62]],["b","#5b3a24",[x,.68,z+.285],[.14,.32,.02]]); l.push(["b","#ffe2a0",[x-.17,.88,z+.285],[.11,.14,.01]],["b","#ffe2a0",[x+.17,.88,z+.285],[.11,.14,.01]]); });
+    for(const [x,z,s] of [[-2.2,-.6,1],[.55,-2,1.1],[2.15,.55,.8],[-1.2,-2,.8],[.1,2.2,.6]]) p.push(["c","#4f8a56",[x,.45+.5*s,z],[.2*s,1*s,.2*s]],["s","#4f8a56",[x,.45+1*s,z],.2*s],["c","#5d9a63",[x+.2*s,.45+.6*s,z],[.13*s,.42*s,.13*s]],["c","#5d9a63",[x+.12*s,.45+.44*s,z],[.13*s,.2*s,.13*s],[0,0,1.57]],["s","#d14d86",[x,.45+1.1*s,z],.1*s]);
+    p.push(["c","#c7ccd2",[.75,1.6,-1.5],[.05,2.4,.05]],["b","#1f7a4d",[.9,2.6,-1.5],[.26,.46,.02]],["b","#ffffff",[1.16,2.6,-1.5],[.26,.46,.02]],["b","#c8302b",[1.42,2.6,-1.5],[.26,.46,.02]]);
+    p.push(["r","#02305f",[1.05,1.02,.95],[1.35,1.14,.9]],["r","#ffffff",[1.05,1.62,.95],[1.45,.08,1]]); l.push(["b","#ffe2a0",[.7,.86,1.402],[.36,.32,.01]],["b","#ffe2a0",[1.4,.86,1.402],[.36,.32,.01]]); p.push(["b","#d8391f",[1.05,.72,1.4],[.24,.5,.02]]);
+    hub.add(model(p,l)); hub.children[0].traverse(o=>o.userData.i=-1); }
+  const sign=label("Nube de Pan",1.3,.3,"#ffffff","#02305f",.78); sign.position.set(1.05,1.36,1.412); hub.add(sign);
+  const roof=new TH.Group(); roof.position.set(1.05,1.66,.95); hub.add(roof);
+  const GOODS={ bread:()=>[["s","#c98a45",[0,.24,0],[.95,.46,.52]],["b","#f3d9a6",[-.2,.43,0],[.05,.06,.34],[0,.5,0]],["b","#f3d9a6",[0,.46,0],[.05,.06,.36],[0,.5,0]],["b","#f3d9a6",[.2,.43,0],[.05,.06,.34],[0,.5,0]]],
+    block:()=>[[-.26,.12],[.26,.12],[0,.36]].map(([x,y])=>["r",y>.3?"#a9b3bd":"#8d99a6",[x,y,0],[.48,.22,.36]]),
+    agave:()=>[...Array(11)].map((_,i)=>{ const a=i/11*6.283,t=.5+(i%3)*.2; return ["k",i%2?"#5fa38c":"#4b8f79",[Math.cos(a)*.18,.28,Math.sin(a)*.18],[.13,.66,.07],[Math.sin(a)*t,-a+1.57,-Math.cos(a)*t]]; }),
+    denim:()=>[[-.22,.14,"#3d6fb0"],[.22,.14,"#28508a"],[0,.38,"#5b8cc8"]].flatMap(([x,y,c])=>[["c",c,[x,y,0],[.28,.7,.28],[1.57,0,0]],["c","#e9eef4",[x,y,0],[.1,.72,.1],[1.57,0,0]]]) };
+
+  /* --- people --- */
+  function human(o){ const g=new TH.Group(),b=new TH.Group(); g.add(b); const sk=o.skin,ha=o.hair,p=[];
+    if(o.robe) p.push(["q",o.top,[0,.6,0],[.62,1.1,.46]],["r","#1d1a1a",[-.11,.05,.08],[.17,.09,.28]],["r","#1d1a1a",[.11,.05,.08],[.17,.09,.28]]);
+    else { if(o.dress) p.push(["q",o.top,[0,.56,0],[.58,.5,.44]]); for(const x of [-.12,.12]) p.push(["r",o.dress?sk:o.leg,[x,.32,0],[o.dress?.12:.19,.6,o.dress?.12:.21]],["r","#1d1a1a",[x,.05,.05],[.17,.1,.3]]); }
+    p.push(["r",o.top,[0,.85,0],[.48,.56,.3]],["s",o.top,[0,1.06,0],[.56,.22,.31]]); if(!o.robe) p.push(["b",o.dress?sk:"#ffffff",[0,1,.148],[.15,.2,.012]]); if(o.tie) p.push(["b",o.tie,[0,.95,.157],[.055,.27,.012]]);
+    b.add(model(p)); const head=new TH.Group(); head.position.y=1.14; b.add(head);
+    const h=[["c",sk,[0,.03,0],[.13,.15,.13]],["s",sk,[0,.27,0],[.39,.44,.39]],["s",sk,[0,.24,.195],[.055,.075,.06]],["s","#1a1614",[-.08,.295,.172],[.044,.052,.03]],["s","#1a1614",[.08,.295,.172],[.044,.052,.03]],["b","#9c4a3c",[0,.165,.172],[.1,.018,.02]]];
+    if(!["hijab","ghutra"].includes(o.hs)) h.push(["s",sk,[-.195,.26,0],[.05,.1,.07]],["s",sk,[.195,.26,0],[.05,.1,.07]],["s",ha,[0,.3,-.05],[.43,.44,.37]],["h",ha,[0,.36,.0],[.42,.32,.41],[-.18,0,0]],["b",ha,[-.08,.352,.178],[.085,.016,.02]],["b",ha,[.08,.352,.178],[.085,.016,.02]]);
+    if(o.hs==="long") h.push(["r",ha,[0,.08,-.14],[.42,.56,.16]],["r",ha,[-.195,.14,-.03],[.07,.36,.2]],["r",ha,[.195,.14,-.03],[.07,.36,.2]]);
+    if(o.hs==="bob") h.push(["r",ha,[0,.2,-.12],[.44,.36,.2]],["r",ha,[-.2,.2,-.01],[.07,.28,.24]],["r",ha,[.2,.2,-.01],[.07,.28,.24]]);
+    if(o.hs==="bun") h.push(["s",ha,[0,.5,-.16],.2]);
+    if(o.hs==="curly") for(let i=0;i<13;i++){ const a=i/13*6.283; h.push(["s",ha,[Math.cos(a)*.2,.3+(i%3)*.08,-.09+Math.sin(a)*.12-.02],.2]); }
+    if(o.hs==="hijab") h.push(["s",ha,[0,.28,-.06],[.48,.52,.42]],["q",ha,[0,.0,-.01],[.5,.24,.36]],["b","#2a1c16",[-.08,.35,.176],[.08,.014,.02]],["b","#2a1c16",[.08,.35,.176],[.08,.014,.02]]);
+    if(o.hs==="ghutra") h.push(["s","#ffffff",[0,.31,-.05],[.48,.48,.42]],["q","#ffffff",[0,.06,-.09],[.62,.5,.32]],["t","#17130f",[0,.44,-.04],[.42,.42,.5],[1.5,0,0]],["b","#1a1512",[-.08,.352,.178],[.08,.016,.02]],["b","#1a1512",[.08,.352,.178],[.08,.016,.02]]);
+    if(o.beard) h.push(["s",ha,[0,.15,.03],[.33,.22,.33]],["b","#9c4a3c",[0,.17,.19],[.09,.016,.02]]);
+    if(o.glasses) h.push(["t","#23272e",[-.085,.295,.195],[.12,.12,.2]],["t","#23272e",[.085,.295,.195],[.12,.12,.2]],["b","#23272e",[0,.3,.2],[.05,.012,.01]]);
+    head.add(model(h)); const arm=x=>{ const a=new TH.Group(); a.position.set(x,1.05,0); a.add(model([["s",o.top,[0,0,0],.17],["c",o.top,[0,-.2,0],[.14,.42,.14]],["s",sk,[0,-.45,0],.13]])); b.add(a); return a; };
+    return Object.assign(g,{b,head,aL:arm(-.29),aR:arm(.29)}); }
+  function act(h,s,t,k=1){ const ex=isExp(s),di=isDir(s); if(reduced) t=1;
+    if(ex){ h.aR.rotation.set(-1.25+Math.sin(t*4.3)*.6*k,0,.35+Math.sin(t*3.1)*.3); h.aL.rotation.set(-.95+Math.sin(t*3.6+1)*.6*k,0,-.35-Math.sin(t*2.7)*.25); h.b.rotation.y=Math.sin(t*1.6)*.17; h.b.position.y=Math.abs(Math.sin(t*4))*.045; h.head.rotation.z=Math.sin(t*2.3)*.12; }
+    else { h.aR.rotation.set(-.62,0,-.46); h.aL.rotation.set(-.62,0,.46); h.b.rotation.y=0; h.b.position.y=0; h.b.scale.y=1+Math.sin(t*1.7)*.006; h.head.rotation.z=0; }
+    const w=Math.max(0,Math.min(1,Math.sin(t*.62)*2.2+.6)); h.head.rotation.y=di?Math.sin(t*.4)*.04:w*.75; h.head.rotation.x=di?0:w*.16; }
+  const me=human({skin:"#c68d64",hair:"#1f1510",hs:"short",top:"#02305f",leg:"#26303c",tie:"#d8391f"}); hub.add(me);
+  const cast=COUNTRIES.map(()=>null);
+
+  /* --- bridges --- */
+  const DZ=LEN/21, RED="#d8391f", RED2="#b52c15";
+  function towers(){ const p=[]; for(const s of [1/3,2/3]){ const z=s*LEN; for(const x of [-.66,.66]) p.push(["r",RED,[x,1.05,z],[.17,3.4,.2]],["r","#cfd4d8",[x,.0,z],[.42,.5,.46]]); p.push(["r",RED,[0,2.6,z],[1.42,.17,.17]],["r",RED,[0,1.9,z],[1.42,.12,.14]],["r",RED2,[0,.74,z],[1.42,.12,.18]]); } return model(p); }
+  function cable(p,f){ for(const x of [-.66,.66]){ let a=null; for(const [z,y] of f){ if(a){ const dz=z-a[0],dy=y-a[1],l=Math.hypot(dz,dy); p.push(["c",RED2,[x,(y+a[1])/2,(z+a[0])/2],[.055,l,.055],[Math.atan2(dz,dy),0,0]]); } a=[z,y]; } } }
+  function piece(k,kind){ const p=[],l=[],st=kind===2; for(let j=0;j<7;j++){ const q=k*7+j,s=(q+.5)/21,y=arch(s),r=-Math.atan2(arch((q+1)/21)-arch(q/21),DZ),z=s*LEN,off=st?0:(R0()-.5)*.05;
+      p.push([st?"r":"b",st?"#5d6672":j%2?"#a5713f":"#8f5f33",[off,y,z],[1.12,.1,DZ*(st?1.03:.84)],[r,st?0:(R0()-.5)*.06,st?0:(R0()-.5)*.05]]); if(st) p.push(["b","#f3f0e6",[0,y+.056,z],[.05,.008,DZ*.5],[r,0,0]]);
+      for(const x of [-.55,.55]){ p.push([st?"r":"c",st?RED:"#d9c39a",[x,y+.4,z],st?[.06,.06,DZ*1.05]:[.045,DZ*1.05,.045],[st?r:r+Math.PI/2,0,0]]); if(st||j%2===0) p.push([st?"b":"c",st?RED:"#7a5230",[x,y+.2,z],[.05,.42,.05]]); if(st) p.push(["r",RED2,[x,y-.03,z],[.08,.16,DZ*1.05],[r,0,0]]); if(j%3===1) l.push(["s","#ffdf9c",[x,y+.5,z],.11]); } }
+    if(st){ const f=[],Y=2.72; for(let j=0;j<=8;j++){ const u=j/8; if(k===1){ const z=(1/3+u/3)*LEN; f.push([z,1.62+(Y-1.62)*Math.pow(2*u-1,2)]); } else { const s=k?1-u/3:u/3; f.push([s*LEN,.62+(Y-.62)*Math.pow(u,1.5)]); } } cable(p,f);
+      for(let j=1;j<8;j++){ const [z,y]=f[j],b=arch(z/LEN)+.1; if(y-b>.3) for(const x of [-.66,.66]) p.push(["c",RED2,[x,(y+b)/2,z],[.022,y-b,.022]]); } }
+    return model(p,l); }
+  const parts=COUNTRIES.map(()=>({t:null,s:[null,null,null]}));
+  const free=o=>{ o.parent&&o.parent.remove(o); o.traverse(m=>m.geometry&&m.geometry.dispose()); };
+  function setPiece(i,k,kind){ const P=parts[i]; if(P.s[k]){ free(P.s[k]); P.s[k]=null; } if(!kind) return null; const m=piece(k,kind); m.userData.kind=kind; brg[i].add(m); P.s[k]=m; return m; }
+  function clearBridge(i){ for(const k of [0,1,2]) setPiece(i,k,0); if(parts[i].t){ free(parts[i].t); parts[i].t=null; } if(trucks[i]) trucks[i].visible=false; }
+  const spot=(i,s,y=0)=>dir(i).multiplyScalar(A0+LEN*s).setY(arch(s)+y);
+
+  /* --- splash, confetti --- */
+  const dropM=new TH.MeshStandardMaterial({color:0xffffff,roughness:.4,transparent:true,opacity:.9});
+  function splash(p,n=16){ for(let i=0;i<n;i++){ const m=new TH.Mesh(G.s,dropM),a=Math.random()*6.283,v=.5+Math.random()*1.2,h=1+Math.random()*1.7,s=.09+Math.random()*.17; sc.add(m); anim(760,(e,t)=>{ m.position.set(p.x+Math.cos(a)*v*t,Math.max(-.2,Math.sin(t*Math.PI)*h),p.z+Math.sin(a)*v*t); m.scale.setScalar(s*(1-t*.6)); },ease.lin).then(()=>sc.remove(m)); } }
+  const NF=240, cf=new TH.InstancedMesh(new TH.PlaneGeometry(.12,.18),new TH.MeshBasicMaterial({side:TH.DoubleSide}),NF); cf.frustumCulled=false; cf.visible=false; sc.add(cf); const cfD=[...Array(NF)].map(()=>[Math.random()-.5,Math.random(),Math.random()-.5,.8+Math.random()*1.2,Math.random()*6]);
+  ["#d8391f","#ffffff","#f2b23c","#1c66ab","#2f8f9a"].forEach((c,j)=>{ const k=col(c); for(let i=j;i<NF;i+=5) cf.setColorAt(i,k); }); const co=new TH.Object3D(), cfB={c:V3(0,0,0),w:8,h:7};
+
+  /* --- plane, trucks, boats, clouds --- */
+  const plane=model([["s","#ffffff",[0,0,0],[.36,.36,1.7]],["b","#eef2f6",[0,-.02,.1],[2.1,.05,.36]],["b","#d8391f",[0,.03,-.7],[.72,.04,.22]],["b","#d8391f",[0,.24,-.72],[.05,.42,.26]],["s","#27506f",[0,.09,.58],[.24,.18,.36]],["c","#c4ccd4",[-.5,-.12,.16],[.15,.36,.15],[1.57,0,0]],["c","#c4ccd4",[.5,-.12,.16],[.15,.36,.15],[1.57,0,0]]]); plane.visible=false; sc.add(plane);
+  const trucks=COUNTRIES.map((_,i)=>{ const m=model([["r","#ffffff",[0,.34,-.1],[.36,.38,.56]],["r","#d8391f",[0,.28,.32],[.34,.28,.24]],["b","#27506f",[0,.33,.445],[.28,.11,.01]],...[[-.17,-.24],[.17,-.24],[-.17,.28],[.17,.28]].map(([x,z])=>["c","#1d1a1a",[x,.09,z],[.16,.07,.16],[0,0,1.57]])]); m.visible=false; brg[i].add(m); return m; });
+  const boats=[0,1,2,3,4].map(i=>{ const m=model([["s",["#d8391f","#1c66ab","#f2b23c"][i%3],[0,.08,0],[.46,.34,1.3]],["r","#8a5a34",[0,.2,0],[.3,.05,.8]],["c","#7a5230",[0,.9,.05],[.04,1.5,.04]],["p","#ffffff",[0,.32,-.22],[.86,2.3,.03],[0,1.57,0]]]); m.scale.setScalar(1.1); m.userData={a:i*1.33+.4,r:16.5+(i%3)*2.6,v:(i%2?1:-1)*(.012+.004*i)}; sc.add(m); return m; });
+  const cloudM=new TH.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.93,envMapIntensity:.6}), clouds=[...Array(13)].map((_,i)=>{ const g=new TH.Group(); for(let k=0;k<5;k++){ const m=new TH.Mesh(G.s,cloudM); m.position.set((k-2)*1.1,Math.sin(k*1.3+i)*.25,Math.cos(k*2+i)*.5); m.scale.set(2-Math.abs(k-2)*.35,1.15-Math.abs(k-2)*.2,1.4); g.add(m); } const a=i/13*6.283+.2; g.userData={a,r:32+(i%4)*9,y:5+(i%3)*3}; g.scale.setScalar(1+(i%3)*.5); sc.add(g); return g; });
+
+  /* --- camera --- */
+  const rig={m:"intro",i:0,uaz:0,uel:0,uz:1}, now={az:.4,el:.4,d:44,t:V3(0,1,0)}, ins={l:0,t:0,r:0,b:0}, insG={l:0,t:0,r:0,b:0};
+  let W=1,H=1; function size(){ W=innerWidth; H=innerHeight; ren.setPixelRatio(dpr); ren.setSize(W,H,false); cam.aspect=W/H; } addEventListener("resize",()=>{ size(); V.onsize&&V.onsize(); }); size();
+  function camera(dt,time){
+    const k=reduced?1:1-Math.exp(-dt*2.7); for(const s in ins) ins[s]+=(insG[s]-ins[s])*k;
+    const fw=Math.max(120,W-ins.l-ins.r),fh=Math.max(120,H-ins.t-ins.b),hv=Math.tan(cam.fov*Math.PI/360),fits=(w,h)=>Math.max(w*H/(hv*fw),h*H/(hv*fh)),tall=fh>fw*1.05;
+    let az,el,d,t;
+    if(rig.m==="intro"){ az=reduced?.5:.5+Math.sin(time*.07)*.35; el=.25; d=fits(11.5,5.6); t=V3(0,1.2,0); }
+    else if(rig.m==="win"){ az=reduced?.3:.3+time*.03; el=.4; d=fits(14.5,8); t=V3(0,1,0); }
+    else if(rig.m==="map"){ az=rig.uaz; el=(tall?1.22:.86)+rig.uel; d=fits(15.2,tall?15.4:12.9)*rig.uz; t=V3(0,0,tall?.5:.9); }
+    else { const u=dir(rig.i); az=Math.atan2(-u.z,u.x)+rig.uaz; const p=Math.atan2(-u.z,u.x); az=p+rig.uaz; el=.2+rig.uel*.6; const near=rig.m==="meet"; d=fits(near?3.4:5.1,near?2:2.35)*rig.uz; t=u.multiplyScalar(near?A0+LEN*.5:A0+LEN*.52).setY(near?1.75:1.35); }
+    if(rig.m==="talk"||rig.m==="meet"){ const u=dir(rig.i); az=Math.atan2(-u.z,u.x)+rig.uaz; }
+    let da=az-now.az; da=Math.atan2(Math.sin(da),Math.cos(da)); now.az+=da*k; now.el+=(el-now.el)*k; now.d+=(d-now.d)*k; now.t.lerp(t,k);
+    const c=Math.cos(now.el); cam.position.set(now.t.x+Math.sin(now.az)*c*now.d,Math.max(.6,now.t.y+Math.sin(now.el)*now.d),now.t.z+Math.cos(now.az)*c*now.d); cam.lookAt(now.t); cam.setViewOffset(W,H,-(ins.l-ins.r)/2,-(ins.t-ins.b)/2,W,H);
+    sc.fog.near=now.d+26; sc.fog.far=now.d+230;
+    const lo=rig.m==="talk"||rig.m==="meet", q=lo?9:18, a=now.az, o=lo?V3(-8,14,11):V3(-13,24,11); sun.position.set(now.t.x+o.x*Math.cos(a)+o.z*Math.sin(a),o.y,now.t.z-o.x*Math.sin(a)+o.z*Math.cos(a)); sun.target.position.copy(now.t).setY(0);
+    if(sun.shadow.camera.right!==q){ Object.assign(sun.shadow.camera,{left:-q,right:q,top:q,bottom:-q}); sun.shadow.camera.updateProjectionMatrix(); }
+    skyU.d.value.set(.5*Math.cos(a)-Math.sin(a),.17,-.5*Math.sin(a)-Math.cos(a));
+    /* islands that stand between the camera and the meeting go under the sea */
+    for(let i=0;i<N;i++){ let g=0; if(lo&&i!==rig.i){ const p=dir(i).multiplyScalar(R),ax=now.t.x-cam.position.x,az2=now.t.z-cam.position.z,l=ax*ax+az2*az2,s=((p.x-cam.position.x)*ax+(p.z-cam.position.z)*az2)/l,ex=cam.position.x+ax*s-p.x,ez=cam.position.z+az2*s-p.z; if(s<.97&&Math.hypot(ex,ez)<2.6+4.6*Math.max(0,s)) g=1; }
+      sink[i]+=(g-sink[i])*Math.min(1,dt*5); land[i].position.y=-sink[i]*8; land[i].visible=sink[i]<.97; uI.value[i+1].z=sink[i]>.3?-99:RI+.12; }
+  }
+  /* drag to turn, wheel or pinch to zoom, click an island to choose it */
+  { const P=new Map(); let pin=0,mv=0; const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ray=new TH.Raycaster(),mp=new TH.Vector2();
+    const hit=e=>{ if(rig.m!=="map") return -1; cam.updateMatrixWorld(); mp.set(e.clientX/W*2-1,1-e.clientY/H*2); ray.setFromCamera(mp,cam); const h=ray.intersectObjects([hub,...isl],true)[0]; return h&&h.object.userData.i>=0?h.object.userData.i:-1; };
+    cv.addEventListener("pointerdown",e=>{ P.set(e.pointerId,[e.clientX,e.clientY]); mv=0; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+    cv.addEventListener("pointermove",e=>{ const o=P.get(e.pointerId); if(!o){ cv.style.cursor=hit(e)>=0?"pointer":""; return; } const dx=e.clientX-o[0],dy=e.clientY-o[1]; mv+=Math.abs(dx)+Math.abs(dy); P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(P.size===2){ const [a,b]=[...P.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pin) rig.uz=cl(rig.uz*pin/q,.45,1.2); pin=q; } else { const lim=rig.m==="map"?3.2:.7; rig.uaz=cl(rig.uaz-dx*.005,-lim,lim); rig.uel=cl(rig.uel+dy*.004,-.45,.4); } });
+    cv.addEventListener("pointerup",e=>{ const tap=P.size===1&&mv<7; P.delete(e.pointerId); pin=0; if(tap){ const i=hit(e); if(i>=0) V.pick(i); } }); cv.addEventListener("pointercancel",e=>{ P.delete(e.pointerId); pin=0; });
+    cv.addEventListener("wheel",e=>{ e.preventDefault(); rig.uz=cl(rig.uz*(1+e.deltaY*.0008),.45,1.2); },{passive:false}); cv.addEventListener("dblclick",()=>{ rig.uaz=rig.uel=0; rig.uz=1; }); }
+
+  /* --- labels that follow the 3D --- */
+  const pv=V3(0,0,0), topY=[5.1,3.1,4.1,4.1,4.5,4.5,4.2,3.6];
+  function screen(p){ pv.copy(p).project(cam); return [(pv.x+1)/2*W,(1-pv.y)/2*H]; }
+  function follow(){ if(rig.m==="map"){ document.querySelectorAll("#pins .pin").forEach((el,i)=>{ const p=dir(i).multiplyScalar(R); p.x+=Math.sin(now.az)*2.25; p.z+=Math.cos(now.az)*2.25; const [x,y]=screen(p),w=el.offsetWidth/2+4,q=6; el.style.transform=`translate(${Math.max(w,Math.min(W-w,x)).toFixed(1)}px,${Math.min(H-52,y+q).toFixed(1)}px) translate(-50%,0)`; }); }
+    if(!$("emo").hidden&&cast[rig.i]){ const p=dir(rig.i).multiplyScalar(R-1.5).setY(2.45),[x,y]=screen(p); $("emo").style.transform=`translate(${Math.min(W-ins.r-70,x+4).toFixed(1)}px,${(y-58).toFixed(1)}px)`; } }
+
+  /* --- loop --- */
+  let last=performance.now(), acc=0, fr=0, talkStyle=null, walking=false, meMood="A";
+  function frame(t){ const dt=Math.max(0,Math.min(.1,(t-last)/1000)); last=t; const s=t/1000; tick(t); uT.value=reduced?0:s;
+    if(Math.abs(day-dayGoal)>.0005) day+=(dayGoal-day)*Math.min(1,dt*1.2); light(day);
+    if(!walking){ cast.forEach((h,i)=>{ if(h&&(rig.m!=="map"||fr%2)) act(h,h.sty,s+i*1.7); }); act(me,meMood,s,.8); if(!isDir(meMood)) me.head.rotation.set(0,0,0); }
+    if(!reduced){ balloons.forEach((b,i)=>b.position.y=b.userData.y+Math.sin(s*.6+i*2)*.16);
+      boats.forEach((b,i)=>{ const u=b.userData,a=u.a+s*u.v; b.position.set(Math.sin(a)*u.r,Math.sin(s*1.3+i)*.05,Math.cos(a)*u.r); b.rotation.set(0,a+(u.v>0?1.57:-1.57),Math.sin(s*1.1+i)*.07); });
+      trucks.forEach((m,i)=>{ if(!m.visible) return; const q=((s*.075+i*.37)%2),f=q<1?q:2-q; m.position.set(q<1?.24:-.24,arch(f)+.05,f*LEN); m.rotation.set(0,q<1?0:Math.PI,0); }); }
+    clouds.forEach((g,i)=>{ const u=g.userData,a=u.a+(reduced?0:s*.004); g.position.set(Math.sin(a)*u.r,u.y,Math.cos(a)*u.r); g.rotation.y=a; });
+    if(cf.visible){ cfD.forEach((c,i)=>{ co.position.set(cfB.c.x+c[0]*cfB.w+Math.sin(s*c[3]+c[4])*.3,cfB.h-((s*c[3]*1.3+c[1]*cfB.h)%cfB.h),cfB.c.z+c[2]*cfB.w); co.rotation.set(s*c[3]*2+c[4],s*c[3],c[4]); co.updateMatrix(); cf.setMatrixAt(i,co.matrix); }); cf.instanceMatrix.needsUpdate=true; }
+    camera(dt,s); ren.render(sc,cam); follow();
+    acc+=dt; if(++fr===70){ const f=fr/acc; if(f<28&&dpr>.8&&!document.hidden){ dpr=Math.max(.8,dpr*.75); if(dpr<=1) sun.shadow.mapSize.set(1024,1024); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } size(); } fr=0; acc=0; } }
+  const loop=t=>{ requestAnimationFrame(loop); frame(t); }; requestAnimationFrame(loop);
+  setInterval(()=>{ if(document.hidden||performance.now()-last>400) tick(performance.now()); },120);
+
+  /* --- what the game calls --- */
+  function standMe(i){ const d=i==null?V3(.55,0,.84):dir(i); me.position.copy(d).multiplyScalar(i==null?2.5:2.85).setY(.48); me.rotation.y=Math.atan2(d.x,d.z); }
+  function standClient(i){ const h=cast[i]; if(!h) return; const d=dir(i); h.position.copy(d).multiplyScalar(R-1.72).setY(.48); h.rotation.y=Math.atan2(-d.x,-d.z); }
+  standMe();
+  async function walk(h,a,b,ms,n){ const r=h.rotation.y; await anim(ms,(e,t)=>{ h.position.lerpVectors(a,b,t); const q=(h.position.length()-A0)/LEN; h.position.y=(q>0&&q<1?arch(q)+.05:.48)+Math.abs(Math.sin(t*Math.PI*n))*.12; h.aL.rotation.set(Math.sin(t*n*6.283)*.7,0,0); h.aR.rotation.set(-Math.sin(t*n*6.283)*.7,0,0); h.rotation.y=r; },ease.lin); }
+  Object.assign(V,{ ok:true,_:{ren,rig,cam,sc,now,cast,parts},
+    mode(m,i=0){ if(rig.m!==m||rig.i!==i){ rig.uaz=rig.uel=0; rig.uz=1; } meMood="A"; $("emo").hidden=true; rig.m=m; rig.i=i; cf.visible=m==="win"; Object.assign(cfB,{w:24,h:12}); cfB.c.set(0,0,0); if(m==="talk"||m==="meet"){ standMe(i); if(!walking) standClient(i); } else standMe(); },
+    insets(o){ Object.assign(insG,o); }, day(p){ dayGoal=p; },
+    company(k,name){ sign.draw(name); while(roof.children.length) free(roof.children[0]); roof.add(model(GOODS[k]())); },
+    people(plan){ cast.forEach((h,i)=>{ if(h) free(h); const h2=human(COUNTRIES[i].who[plan?plan[i].w:i%2].look); h2.sty=plan?plan[i].s:COUNTRIES[i].sty; land[i].add(h2); h2.traverse(o=>o.userData.i=i); cast[i]=h2; standClient(i); }); },
+    towers(i,quiet){ if(parts[i].t) return; const m=towers(); brg[i].add(m); parts[i].t=m; if(!quiet) anim(1100,t=>m.position.y=-3.6*(1-t),ease.out); },
+    async section(i,k,kind,quiet){ if(quiet){ setPiece(i,k,kind); return; } meMood=S?S.cur.pick[k]||"A":"A"; await wait(reduced?0:250);
+      if(kind){ const m=setPiece(i,k,kind); let hit=0; await anim(720,(e,t)=>{ m.position.y=(1-ease.bounce(t))*5; if(kind===1) m.rotation.z=Math.sin(t*26)*.05*(1-t); if(t>.36&&!hit){ hit=1; kind===2?son.steel():son.wood(); } },ease.lin); m.position.y=0; m.rotation.z=0; }
+      else { const m=setPiece(i,k,1); son.fall(); const p=spot(i,(k+.5)/3); await anim(1050,(e,t)=>{ if(t<.35){ m.position.y=(1-t/.35)*4; m.rotation.z=0; } else { const q=(t-.35)/.65; m.position.y=-q*q*4.2; m.rotation.z=q*.7; m.rotation.x=q*.16; } if(t>.72&&!m.userData.x){ m.userData.x=1; splash(p,22); } },ease.lin); setPiece(i,k,0); } },
+    async fly(from,to){ son.plane(); const a=from<0?V3(0,3.2,0):dir(from).multiplyScalar(R).setY(3.4),b=dir(to).multiplyScalar(R-.3).setY(3.2),m=a.clone().add(b).multiplyScalar(.5).setY(7); if(from>=0) m.multiplyScalar(1.05); const c=new TH.QuadraticBezierCurve3(a,m,b); plane.visible=true; await anim(1900,(e,t)=>{ const q=c.getPoint(t),d=c.getTangent(Math.min(.999,t)); plane.position.copy(q); plane.lookAt(q.clone().add(d)); plane.scale.setScalar(Math.min(1,t*7,(1-t)*7)*1.15+.001); },ease.io); plane.visible=false; },
+    async meet(i){ rig.m="meet"; rig.i=i; walking=true; const h=cast[i]; h.b.rotation.y=0; h.head.rotation.set(0,0,0); me.head.rotation.set(0,0,0); await Promise.all([walk(me,me.position.clone(),spot(i,.42),1500,5),walk(h,h.position.clone(),spot(i,.58),1500,5)]);
+      cfB.c.copy(spot(i,.5)); Object.assign(cfB,{w:7,h:6}); cf.visible=true; if(isExp(h.sty)){ me.aR.rotation.set(-2.5,0,.25); h.aR.rotation.set(-2.5,0,.25); h.aL.rotation.set(-2.3,0,-.3); me.aL.rotation.set(0,0,0); } else { for(const q of [me,h]){ q.aL.rotation.set(0,0,0); q.aR.rotation.set(0,0,0); } await anim(700,(e,t)=>{ const q=Math.sin(t*Math.PI)*.3; me.head.rotation.x=h.head.rotation.x=q; me.aR.rotation.x=h.aR.rotation.x=-1.2*Math.min(1,t*2); },ease.lin); } },
+    endMeet(i){ walking=false; cf.visible=false; standClient(i); standMe(); trucks[i].visible=parts[i].s.every(Boolean); },
+    async collapse(i){ son.fall(); const P=parts[i]; await Promise.all([0,1,2].map(async k=>{ const m=P.s[k]; if(!m) return; await wait(k*160); const p=spot(i,(k+.5)/3); splash(p,18); await anim(750,t=>{ m.position.y=-4*t; m.rotation.z=.5*t*(k-1||.6); },t=>t*t); setPiece(i,k,0); })); },
+    sync(s){ COUNTRIES.forEach((_,i)=>{ clearBridge(i); standClient(i); const d=s&&s.done[i],c=s&&s.cur&&s.cur.i===i?s.cur:null; if(d){ V.towers(i,true); if(d.val>0){ d.pts.forEach((p,k)=>setPiece(i,k,p||1)); trucks[i].visible=true; } } else if(c&&c.step!=="arr"){ V.towers(i,true); c.pts.forEach((p,k)=>setPiece(i,k,p)); } }); walking=false; },
+    fill(i){ parts[i].s.forEach((m,k)=>{ if(!m) V.section(i,k,1,true); }); },
+    demo(){ COUNTRIES.forEach((_,i)=>{ clearBridge(i); V.towers(i,true); [0,1,2].forEach(k=>setPiece(i,k,[2,5,7].includes(i)&&k===1?1:2)); trucks[i].visible=true; }); },
+    emote(p){ const e=$("emo"),c=["#d8391f","#a5713f","#0b7a4b"][p]; e.style.setProperty("--k",c); e.innerHTML=`<svg viewBox="0 0 32 32"><path d="${["M8 11l5 2M24 11l-5 2","M11 11v2M21 11v2","M9 12q2-3 4 0M19 12q2-3 4 0"][p]}"/><path d="${["M10 24q6-6 12 0","M10 22h12","M8 19q8 9 16 0"][p]}"/></svg>`; e.hidden=false; },
+    async win(){ rig.m="win"; walking=false; standMe(); cf.visible=true; Object.assign(cfB,{w:24,h:12}); cfB.c.set(0,0,0); dayGoal=1; } });
+  light(0);
+}
+
+/* =====================================================================
+   6. INTERFACE
+   ===================================================================== */
+const SAVE="global-negotiators-v1";
+let busy=false, sel=-1, swap=false, timer=null, comp=0, clockOn=false, screenNow="start";
+const save=()=>{ try{ S&&!S.over?localStorage.setItem(SAVE,JSON.stringify(S)):localStorage.removeItem(SAVE); }catch(e){} };
+const load=()=>{ try{ const s=JSON.parse(localStorage.getItem(SAVE)||"null"); return s&&s.v===1?s:null; }catch(e){ return null; } };
+const small=()=>innerWidth<=940;
+const nm=(o,i)=>T(o).split("{n}").join(first(i));
+const rowH=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
+const eye='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+function layout(){
+  const o={l:0,t:0,r:0,b:0}, cd=!$("card").hidden;
+  if(!$("start").hidden){ if(innerWidth<=620) o.b=$("start").offsetHeight; else o.l=$("start").offsetWidth; }
+  else { o.t=$("hud").hidden?0:$("hud").offsetHeight; if(!$("win").hidden){ if(small()) o.b=$("winBody").offsetHeight; else o.r=$("winBody").offsetWidth+20; } else if(cd){ if(small()) o.b=$("card").offsetHeight; else o.r=$("card").offsetWidth+18; } else o.b=innerWidth<620?70:56; }
+  V.insets(o);
+}
+V.onsize=layout; addEventListener("resize",layout);
+
+function hud(){
+  if(!S) return; $("hTeam").textContent=S.team; $("hCo").textContent=T(COMPANIES[S.comp].n)+", "+S.code; const now=S.cur&&S.cur.step==="out"?S.cur.val:0; $("hVal").textContent=usd(total()+now); $("hBr").textContent=bridges()+(now?1:0)+" / "+N;
+  $("hDays").textContent=D(dd(S.days)+" left",S.days===1?"Queda 1 día":"Quedan "+S.days+" días"); $("hBar").style.width=S.days/DAYS*100+"%"; V.day(1-S.days/DAYS);
+}
+function pins(){
+  const on=screenNow==="map"; $("pins").hidden=!on; if(!on) return; $("pins").className=V.ok?"":"flat";
+  $("pins").innerHTML=COUNTRIES.map((c,i)=>{ const d=S.done[i],go=canGo(i),t=d?(d.val?usk(d.val):D("No deal","Sin trato")):go?`${dd(cost(i))}, ${usk(c.v)}`:D("Not enough days","Faltan días");
+    return `<button class="pin num ${d?(d.val?"ok":"no"):go?"":"far"} ${i===sel?"sel":""}" data-i="${i}" ${go?"":"disabled"}>${T(c.n)}<span>${t}</span></button>`; }).join("");
+}
+$("pins").onclick=e=>{ const b=e.target.closest("[data-i]"); if(b) pick(+b.dataset.i); };
+function pick(i){ if(busy||screenNow!=="map"||!canGo(i)) return; sel=i; son.card(); pins(); show(); }
+V.pick=pick;
+
+/* ---------- cards ---------- */
+function mapBox(on,o={}){ // the style map. o.click makes it a picker, o.tag adds labels
+  const cell=k=>{ const tag=(o.tag&&o.tag[k]||[]).map(t=>`<em>${t}</em>`).join(""), c=`class="${on===k?"on":""}" style="--k:var(--${k})"`, x=`<b>${T(STYLE[k].n)}</b>${o.short?"":T(STYLE[k].ax)}${tag}`; return o.click?`<button ${c} data-read="${k}" aria-pressed="${on===k}">${x}</button>`:`<div ${c}>${x}</div>`; };
+  return `<div class="map"><span></span><span>${D("Calm","Contenido")}</span><span>${D("Expressive","Expresivo")}</span><span>${D("Direct","Directo")}</span>${cell("D")}${cell("E")}<span>${D("Indirect","Indirecto")}</span>${cell("A")}${cell("Y")}</div>`;
+}
+const strip=c=>`<div class="brd" role="img" aria-label="${D("Bridge","Puente")}">${[0,1,2].map(k=>`<i class="${c.pts[k]!=null?"s"+c.pts[k]:""}"></i>`).join("")}</div>`;
+function view(){
+  if(!S.cur){ const i=sel, c=COUNTRIES[i], p=person(i);
+    return { c:"var(--navy)", tag:T(c.n), right:usd(c.v), h:p.n, b:`<p class="muted">${T(p.r)}</p>${rowH(D("Contract","Contrato"),usd(c.v))}${rowH(D("Travel","Viaje"),dd(flight(i)))}${rowH(D("Meeting","Reunión"),dd(MEETING))}${rowH(D("Days you will have left","Días que te quedarán"),S.days-cost(i))}
+      <p>${D(`A common style in this region is ${sw(c.sty)}. That is your first guess. ${first(i)} may be different.`,`Un estilo común en esta región es ${sw(c.sty)}. Es tu primera suposición. ${first(i)} puede ser diferente.`)}</p>`,
+      a:[[D("Fly there","Volar"),fly],[D("Back to the map","Volver al mapa"),()=>{ sel=-1; pins(); show(); }]] }; }
+  const c=S.cur, i=c.i, C=COUNTRIES[i], P=S.plan[i], n=first(i), base={ c:"var(--navy)", tag:`${T(C.n)}: ${person(i).n}`, right:"" };
+  switch(c.step){
+    case "arr": return {...base, h:T(C.q), b:`<div class="opts">${P.qo.map(o=>`<button data-cus="${o}">${T(C.o[o])}</button>`).join("")}</div>`, a:[]};
+    case "arrR": { const ok=c.etq===customRight(i); return {...base, h:ok?D("A good first impression","Una buena primera impresión"):D("A small mistake","Un pequeño error"),
+      b:`<div class="opts">${P.qo.filter(o=>o===customRight(i)||o===c.etq).map(o=>`<button disabled class="${o===customRight(i)?"good":"bad"}">${T(C.o[o])}</button>`).join("")}</div><p>${T(C.w)}</p><p><b>${ok?D(`${n} relaxes, so you notice two clues and it costs you no extra days.`,`${n} se relaja: notas dos pistas y no te cuesta días extra.`):D("You can recover. The first clue is waiting.","Puedes recuperarte. Te espera la primera pista.")}</b></p>`, a:[[D("Continue","Continuar"),()=>go("read")]]}; }
+    case "read": return {...base, h:D(`How does ${n} communicate?`,`¿Cómo se comunica ${n}?`),
+      b:P.cl.slice(0,c.clues).map(([k,j])=>`<div class="clue">${eye}${nm(CLUES[k][j],i)}</div>`).join("")+(c.clues<2?`<button class="link" data-watch ${S.days<1?"disabled":""}>${D("Watch for longer (1 day)","Observar más tiempo (1 día)")}</button>`:"")
+        +`<p style="margin-top:12px"><b>${D("Your first reading","Tu primera lectura")}</b></p>${mapBox(c.read,{click:1})}<p class="muted">${D(`Common in this region: ${sw(C.sty)}. A right first reading adds 10% to the contract.`,`Común en esta región: ${sw(C.sty)}. Acertar en la primera lectura suma 10% al contrato.`)}</p>`,
+      a:[[D("Start the meeting","Comenzar la reunión"),()=>{ c.first=c.read; go("q"); },!c.read]]};
+    case "q": { const t=topic(i,c.k); return {...base, tag:D(`Round ${c.k+1} of 3: `,`Ronda ${c.k+1} de 3: `)+T(ROUNDS[c.k]), right:T(C.n),
+      b:`${S.clock?'<div id="time"><i></i></div>':""}<p>${T(t.s)}</p><div class="talk" tabindex="-1">${nm(t.q[P.s],i)}</div><div class="rd" style="--k:var(--${c.read})"><span>${D("Your reading","Tu lectura")}: ${sw(c.read)}. ${T(STYLE[c.read].tip)}</span><button data-swap aria-expanded="${swap}">${swap?D("Close","Cerrar"):D("Change","Cambiar")}</button></div>${swap?mapBox(c.read,{click:1}):""}
+        <p><b>${D("What do you do?","¿Qué haces?")}</b></p><div class="opts">${P.ord[c.k].map(k=>`<button data-ans="${k}">${T(t.o[k])}</button>`).join("")}</div>`, a:[]}; }
+    case "re": { const p=c.pts[c.k], key=c.pick[c.k], fx=c.fixed[c.k], t=topic(i,c.k), r=reaction(P.s,key,P.rv[c.k]);
+      return {...base, c:fx?"#8a5a2f":["var(--redd)","#8a5a2f","var(--up)"][p], tag:fx?D("Repaired","Reparado"):[D("Gap in the bridge","Hueco en el puente"),D("Wooden section","Tramo de madera"),D("Strong section","Tramo firme")][p], right:T(ROUNDS[c.k]),
+        h:fx?D("You asked how to say it better","Preguntaste cómo decirlo mejor"):[D("The section fell into the sea","El tramo cayó al mar"),D("It holds, but it moves","Aguanta, pero se mueve"),D(`You spoke ${n}'s language`,`Hablaste el idioma de ${n}`)][p],
+        b:strip(c)+(fx?`<p>${D(`“I think I expressed that badly. How would you like to talk about it?” ${n} thinks for a moment and explains. A wooden section is now in place.`,`“Creo que me expresé mal. ¿Cómo prefieres que lo hablemos?” ${n} lo piensa un momento y te explica. Ahora hay un tramo de madera.`)}</p>`:r.map(x=>`<p>${nm(x,i)}</p>`).join(""))
+          +`<p class="muted">${D("Your answer was","Tu respuesta fue")} ${sw(key)}: ${T(STYLE[key].ax).toLowerCase()}.</p>`
+          +(canRepair()?`<p class="muted">${D("You can repair one mistake with each client.","Puedes reparar un error con cada cliente.")}</p>`:""),
+        a:[[c.k<2?D("Next round","Siguiente ronda"):D("See the result","Ver el resultado"),nextStep],...(canRepair()?[[D("Repair it (1 day)","Repararlo (1 día)"),fix]]:[])]}; }
+    case "out": { const s=P.s, ok=c.val>0, u=s!==C.sty, tag={}; const put=(k,t)=>k&&(tag[k]=tag[k]||[]).push(t); put(s,n); put(c.first,c.first===c.read?D("your reading","tu lectura"):D("first reading","primera lectura")); if(c.read!==c.first) put(c.read,D("last reading","última lectura"));
+      return {...base, c:ok?"var(--navy)":"var(--redd)", h:ok?[D("A small trial order","Un pequeño pedido de prueba"),D("A partial contract","Un contrato parcial"),D("A good contract","Un buen contrato"),D("The full contract","El contrato completo")][sum(c.pts)-3]:D("No deal this time","Esta vez no hubo trato"),
+        b:strip(c)+(ok?`<div class="big num">${usd(c.val)}</div><p class="muted">${D(`${Math.round(c.share*100)}% of the contract`,`${Math.round(c.share*100)}% del contrato`)}${c.bonus?D(`, plus ${Math.round(c.bonus*100)}% bonus`,`, más ${Math.round(c.bonus*100)}% de bono`):""}. ${c.pts.includes(0)?D("You paid to close the gap yourself.","Pagaste por cerrar el hueco."):""}</p>`:`<p>${D(`The bridge could not carry a contract. The towers stay, and so does what you learned about ${n}.`,`El puente no pudo sostener un contrato. Quedan las torres y lo que aprendiste de ${n}.`)}</p>`)
+          +mapBox(s,{tag,short:1})+`<p>${T(STYLE[s].sig)}</p><p><b>${u?D(`${n} did not follow the pattern people expect in ${T(C.n)}. The person mattered more than the passport.`,`${n} no siguió el patrón que se espera en ${T(C.n)}. La persona importó más que el pasaporte.`):D(`${n} followed a common pattern in the region. The next person may not.`,`${n} siguió un patrón común en la región. La siguiente persona quizá no.`)}</b></p>`,
+        a:[[anyWhenLeft()?D("Back to the map","Volver al mapa"):D("End of the tour","Fin de la gira"),done]]}; }
+  }
+}
+const anyWhenLeft=()=>{ const c=S.cur,p=S.pos,d=S.done; S.pos=c.i; S.done={...d,[c.i]:1}; const r=anyLeft(); S.pos=p; S.done=d; return r; };
+
+function show(anim=true){
+  clearInterval(timer); hud(); const el=$("card");
+  if(!S||(!S.cur&&sel<0)){ el.hidden=true; $("say").hidden=screenNow!=="map"; $("say").textContent=D("Choose your next client","Elige a tu próximo cliente"); layout(); return; }
+  $("say").hidden=true; const v=view(), keep=anim?0:el.querySelector(".body")?.scrollTop||0; el.style.setProperty("--c",v.c);
+  el.innerHTML=`<header><span>${v.tag}</span><span class="num">${v.right||""}</span></header><div class="body">${v.h?`<h2 tabindex="-1">${v.h}</h2>`:""}${v.b}</div>${v.a.length?`<footer>${v.a.map((a,j)=>`<button class="btn ${j?"alt":""}" data-a="${j}" ${a[2]?"disabled":""}>${a[0]}</button>`).join("")}</footer>`:""}`;
+  el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{ if(!busy) v.a[b.dataset.a][1](); });
+  el.querySelectorAll("[data-cus]").forEach(b=>b.onclick=()=>{ if(busy) return; answerCustom(+b.dataset.cus); S.cur.etq===customRight(S.cur.i)?son.coin():son.no(); V.towers(S.cur.i); save(); show(); });
+  el.querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>{ setRead(b.dataset.read); swap=false; save(); show(false); });
+  el.querySelectorAll("[data-ans]").forEach(b=>b.onclick=()=>respond(b.dataset.ans));
+  const w=el.querySelector("[data-watch]"); if(w) w.onclick=()=>{ if(watch()){ son.card(); save(); show(false); } };
+  const s=el.querySelector("[data-swap]"); if(s) s.onclick=()=>{ swap=!swap; show(false); };
+  if(anim){ el.hidden=true; void el.offsetWidth; son.card(); } el.hidden=false; el.querySelector(".body").scrollTop=keep; layout();
+  if(anim){ const f=el.querySelector("h2,.talk"); f&&f.focus({preventScroll:true}); f&&(f.style.outline="none",f.style.boxShadow="none"); }
+  if(S.clock&&S.cur&&S.cur.step==="q"){ if(anim||!S.cur.t0) S.cur.t0=Date.now(); const f=()=>{ const q=Math.max(0,1-(Date.now()-S.cur.t0)/(CLOCK*1000)),b=document.querySelector("#time i"); if(b) b.style.width=q*100+"%"; if(!q) clearInterval(timer); }; f(); timer=setInterval(f,250); }
+}
+function go(step){ S.cur.step=step; swap=false; if(step==="q") V.mode("talk",S.cur.i); save(); show(); }
+
+/* ---------- actions ---------- */
+const hideCard=()=>{ clearInterval(timer); $("card").hidden=true; };
+async function lock(f){ if(busy) return; busy=true; try{ await f(); } finally{ busy=false; } }
+const fly=()=>lock(async()=>{ const i=sel, from=S.pos; start(i); save(); screenNow="talk"; hideCard(); $("say").hidden=true; hud(); pins(); layout(); await V.fly(from,i); V.mode("talk",i); sel=-1; await wait(V.ok&&!reduced?700:0); show(); });
+const respond=k=>lock(async()=>{ const c=S.cur, q=S.clock&&Date.now()-c.t0<=CLOCK*1000, p=answer(k,q); save(); clearInterval(timer);
+  if(small()) hideCard(); else document.querySelectorAll("#card [data-ans]").forEach(b=>{ b.disabled=true; if(b.dataset.ans===k) b.classList.add(p?"good":"bad"); }); layout();
+  await V.section(c.i,c.k,p); V.emote(p); if(p===0) son.no(); await wait(V.ok&&!reduced?450:0); show(); });
+const fix=()=>lock(async()=>{ const c=S.cur; repair(); save(); hud(); await V.section(c.i,c.k,1); V.emote(1); show(); });
+const nextStep=()=>lock(async()=>{ const c=S.cur; next(); swap=false; save(); if(c.step==="q"){ V.mode("talk",c.i); show(); return; }
+  hideCard(); layout(); if(c.val>0){ V.fill&&V.fill(c.i); son.coin(); await V.meet(c.i); if(sum(c.pts)>=5) son.win(); } else { V.emote(0); await V.collapse(c.i); } show(); });
+const done=()=>lock(async()=>{ const i=S.cur.i; leave(); save(); $("card").hidden=true; V.endMeet&&V.endMeet(i); if(S.over){ finish(); return; } toMap(); });
+function toMap(){ screenNow="map"; sel=-1; V.mode("map"); pins(); show(); }
+
+/* ---------- end ---------- */
+async function finish(){ screenNow="win"; pins(); $("say").hidden=true; $("card").hidden=true; hud(); $("hud").hidden=true; son.win(); V.win(); await wait(V.ok&&!reduced?1300:0); paintWin(); $("win").hidden=false; layout(); }
+function result(){ const n=Object.values(S.done).length, f=Object.entries(S.done).filter(([i,d])=>d.first===S.plan[i].s).length; return D(`Global Negotiators, event code ${S.code}. ${S.team} (${T(COMPANIES[S.comp].n)}): ${usd(total())}, ${bridges()} of ${N} bridges, ${f} of ${n} first readings right.`,`Negociadores Globales, código ${S.code}. ${S.team} (${T(COMPANIES[S.comp].n)}): ${usd(total())}, ${bridges()} de ${N} puentes, ${f} de ${n} primeras lecturas correctas.`); }
+function paintWin(){
+  const max=COUNTRIES.reduce((t,c)=>t+c.v,0), q=total()/max, met=Object.entries(S.done), f=met.filter(([i,d])=>d.first===S.plan[i].s).length, st=byStyle(), seen=KEYS.filter(k=>st[k][1]), rate=k=>st[k][0]/st[k][1], low=seen.slice().sort((a,b)=>rate(a)-rate(b))[0], odd=met.filter(([i])=>S.plan[i].s!==COUNTRIES[i].sty);
+  const h=q>=.65?D("You are global negotiators","Ya son negociadores globales"):q>=.35?D("You are strong regional negotiators","Son buenos negociadores regionales"):D("Your first tour is complete","Terminaron su primera gira");
+  $("winBody").innerHTML=`<h2>${h}</h2><p><b>${esc(S.team)}</b>, ${T(COMPANIES[S.comp].n)}. ${D("Event code","Código del evento")} ${esc(S.code)}</p>
+  <div class="stats"><div><b>${usd(total())}</b>${D(`in contracts and bonuses. The eight contracts are worth ${usd(max)}`,`en contratos y bonos. Los ocho contratos valen ${usd(max)}`)}</div><div><b>${bridges()} / ${N}</b>${D("bridges built","puentes construidos")}</div><div><b>${f} / ${met.length}</b>${D("first readings right","primeras lecturas correctas")}</div></div>
+  <h3>${D("How well you adapted to each style","Qué tan bien se adaptaron a cada estilo")}</h3>${KEYS.map(k=>`<div class="bar" style="--k:var(--${k})">${sw(k)}<i><u style="width:${st[k][1]?rate(k)*100:0}%"></u></i><b>${st[k][1]?Math.round(rate(k)*100)+"%":D("Not met","Sin conocer")}</b></div>`).join("")}
+  ${odd.length?`<p>${D(`Clients who did not follow the common pattern of their region: ${odd.map(([i])=>person(i).n).join(", ")}.`,`Clientes que no siguieron el patrón común de su región: ${odd.map(([i])=>person(i).n).join(", ")}.`)}</p>`:""}
+  <h3>${D("Talk about it","Para platicar")}</h3><p>${low?D(`${T(STYLE[low].n)} was the hardest style for your team. What would you say differently next time?`,`${T(STYLE[low].n)} fue el estilo más difícil para su equipo. ¿Qué dirían de otra forma la próxima vez?`):""}</p><p>${D("When did the country help you, and when did it give you the wrong idea?","¿Cuándo les ayudó pensar en el país y cuándo les dio una idea equivocada?")}</p>
+  <div class="row"><button class="btn" id="copy">${D("Copy result","Copiar resultado")}</button><button class="btn alt" id="bClients">${D("See your clients","Ver a tus clientes")}</button><button class="btn alt" id="again">${D("New tour","Nueva gira")}</button></div>`;
+  $("again").onclick=()=>home(); $("bClients").onclick=trade;
+  $("copy").onclick=e=>{ const t=result(),b=e.currentTarget; Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>b.textContent=D("Copied","Copiado"),()=>{ const p=document.createElement("p"); p.style.userSelect="all"; p.textContent=t; b.replaceWith(p); }); };
+}
+
+/* ---------- sheets ---------- */
+const guide=()=>`<div class="st">${KEYS.map(k=>`<div style="--k:var(--${k})"><b>${T(STYLE[k].n)}</b>${T(STYLE[k].ax)}. ${T(STYLE[k].sig)}<br>${T(STYLE[k].tip)}</div>`).join("")}</div>`;
+function sheet(html){ $("helpBody").innerHTML=html+`<button class="btn" id="closeHelp" style="margin-top:14px">${D("Close","Cerrar")}</button>`; $("help").hidden=false; $("closeHelp").onclick=()=>$("help").hidden=true; $("closeHelp").focus({preventScroll:true}); $("helpBody").scrollTop=0; }
+let open=null;
+function trade(){ open=trade; if(!S) return;
+  sheet(`<h2>${T(TX.file)}</h2><h3 style="margin-top:0">${D("Your clients","Tus clientes")}</h3>`+(S.order.map(i=>{ const d=S.done[i]; return `<div class="cl"><b>${person(i).n}, ${T(COUNTRIES[i].n)}</b><b class="num">${d.val?usd(d.val):D("No deal","Sin trato")}</b><small>${D("Style","Estilo")}: ${sw(S.plan[i].s)}. ${D("Your first reading","Tu primera lectura")}: ${sw(d.first)}</small><small></small></div>`; }).join("")||`<p>${D("You have not finished a meeting yet.","Todavía no terminas ninguna reunión.")}</p>`)+`<h3>${D("The four styles","Los cuatro estilos")}</h3>${guide()}`); }
+function helpMe(){ open=helpMe;
+  sheet(`<h2>${T(TX.how)}</h2><p>${D("You run a Mexican company. Choose a client on the map, travel and hold a meeting of three rounds. Your tour ends when you have no days left for another client.","Diriges una empresa mexicana. Elige un cliente en el mapa, viaja y ten una reunión de tres rondas. La gira termina cuando ya no te alcanzan los días para otro cliente.")}</p>
+  <p>${D("Clients communicate in one of four styles. A style is a mix of two things: how directly someone speaks about a problem, and how much emotion they show.","Los clientes se comunican en uno de cuatro estilos. Un estilo combina dos cosas: qué tan directo se habla de un problema y cuánta emoción se muestra.")}</p>${guide()}
+  <h3>${D("The bridge","El puente")}</h3><p>${D("Match both things and you build a strong red section. Match one and you get a wooden section. Match none and the section falls into the sea. You can repair one mistake with each client for one day.","Si aciertas en las dos cosas, construyes un tramo rojo y firme. Si aciertas en una, queda un tramo de madera. Si no aciertas en ninguna, el tramo cae al mar. Puedes reparar un error con cada cliente por un día.")}</p>
+  <h3>${D("The first guess","La primera suposición")}</h3><p>${D(`Customs often belong to a place, so it helps to learn them. A style belongs to a person. In every tour, ${UNUSUAL} of the ${N} clients do not follow the common pattern of their region. Watch their hands and their eyes before you decide.`,`Las costumbres suelen ser de un lugar, y ayuda conocerlas. El estilo es de cada persona. En cada gira, ${UNUSUAL} de los ${N} clientes no siguen el patrón común de su región. Observa sus manos y su mirada antes de decidir.`)}</p>
+  <p>${D("Drag to turn the view, use the wheel or pinch to zoom, and double click to centre it.","Arrastra para girar la vista, usa la rueda o pellizca para acercarte y haz doble clic para centrar.")}</p>
+  <p style="font-size:14px;color:var(--soft)">${D("Simplified for class from the Intercultural Conflict Style model by Mitchell R. Hammer (2005). People and companies are invented.","Versión simplificada para clase del modelo Intercultural Conflict Style de Mitchell R. Hammer (2005). Las personas y empresas son inventadas.")}</p>`); }
+
+/* ---------- start ---------- */
+function home(){ S=null; busy=false; sel=-1; screenNow="start"; clearInterval(timer); document.body.classList.remove("play"); for(const i of ["win","hud","card","say","s2","help"]) $(i).hidden=true; $("pins").hidden=true; $("start").hidden=false; $("s1").hidden=false; $("bCont").hidden=!load(); V.people(null); V.company(COMPANIES[comp].k,T(COMPANIES[comp].n)); V.demo(); V.day(.62); V.mode("intro"); layout(); }
+function cos(){ $("cos").innerHTML=COMPANIES.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===comp}">${T(c.n)}<span>${T(c.p)}</span></button>`).join(""); $("clk").textContent=T(clockOn?TX.on:TX.off); $("clk").setAttribute("aria-pressed",clockOn); }
+function setup(){ $("s1").hidden=true; $("s2").hidden=false; $("start").scrollTop=0; if(!$("fCode").value) $("fCode").value=newCode(); cos(); layout(); $("fTeam").focus({preventScroll:true}); }
+function play(s){ S=s; swap=false; if(S.cur) delete S.cur.t0; document.body.classList.add("play"); $("start").hidden=true; $("win").hidden=true; $("hud").hidden=false; V.people(S.plan); V.company(COMPANIES[S.comp].k,S.team); V.sync(S);
+  if(S.over){ finish(); return; } if(S.cur){ screenNow="talk"; V.mode("talk",S.cur.i); pins(); if(S.cur.step==="out"&&S.cur.val>0){ V.fill&&V.fill(S.cur.i); } show(); } else toMap(); save(); }
+$("cos").onclick=e=>{ const b=e.target.closest("[data-c]"); if(b){ comp=+b.dataset.c; cos(); V.company(COMPANIES[comp].k,$("fTeam").value.trim()||T(COMPANIES[comp].n)); } };
+$("clk").onclick=()=>{ clockOn=!clockOn; cos(); };
+$("bNew").onclick=setup; $("bHow").onclick=$("bHelp").onclick=helpMe; $("bFile").onclick=trade;
+$("bCont").onclick=()=>{ const s=load(); if(s) play(s); };
+$("bGo").onclick=()=>{ ctx(); const code=($("fCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"")||newCode()).slice(0,8), team=$("fTeam").value.trim()||T(COMPANIES[comp].n); play(newGame(team,comp,code,clockOn)); $("fCode").value=""; };
+$("s2").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.tagName==="INPUT") $("bGo").click(); });
+$("help").onclick=e=>{ if(e.target===$("help")) $("help").hidden=true; };
+addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("help").hidden=true; if(S&&!S.cur&&sel>=0&&!busy){ sel=-1; pins(); show(); } } if(/^[1-4]$/.test(e.key)&&!/INPUT/.test(document.activeElement?.tagName)&&$("help").hidden){ const b=document.querySelectorAll("#card [data-ans],#card [data-cus]")[e.key-1]; if(b&&!$("card").hidden) b.click(); } });
+
+function words(){
+  document.documentElement.lang=lang==="es"?"es-MX":"en"; document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T(TX[e.dataset.t])); $("bLang").textContent=lang==="en"?"ES":"EN"; $("bLang").setAttribute("aria-label",lang==="en"?"Cambiar a español":"Switch to English"); $("bHelp").setAttribute("aria-label",T(TX.how)); $("bSound").setAttribute("aria-label",T(TX.sound));
+  cos(); if(S){ hud(); pins(); const t0=S.cur&&S.cur.t0; if(!busy&&screenNow!=="win") show(false); if(t0&&S.cur) S.cur.t0=t0; if(!$("win").hidden) paintWin(); } if(!$("help").hidden&&open) open(); layout();
+}
+function icon(){ $("bSound").innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${sonido?'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`; $("bSound").setAttribute("aria-pressed",sonido); }
+$("bSound").onclick=()=>{ sonido=!sonido; icon(); };
+$("bLang").onclick=()=>{ lang=lang==="es"?"en":"es"; try{ localStorage.setItem(SAVE+"-l",lang); }catch(e){} words(); };
+
+/* the game works even if the 3D cannot load */
+function script(u){ return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=u; s.onload=ok; s.onerror=no; document.head.append(s); }); }
+function note(t){ $("note").textContent=t; $("note").hidden=!t; }
+async function boot(d){
+  try{ lang=localStorage.getItem(SAVE+"-l")||"en"; }catch(e){} icon(); words(); home(); note(D("Loading the 3D map","Cargando el mapa 3D"));
+  try{ await script("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js").catch(()=>script("https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js")); try{ await Promise.race([document.fonts.load("800 40px Barlow"),wait(1500)]); }catch(e){} initWorld(); V.pick=pick; note(""); }
+  catch(e){ console.error(e); note(D("The 3D map could not load. You can still play without it.","No se pudo cargar el mapa 3D. Puedes jugar sin él.")); }
+  if(d&&d.S) play(d.S); else if(S) play(S); else if($("s2").hidden) home(); else { V.people(null); V.company(COMPANIES[comp].k,T(COMPANIES[comp].n)); V.demo(); V.day(.62); V.mode("intro"); layout(); }
+}
+window.claude?.hot?.snapshot?.(()=>S&&!S.over&&!busy?{S}:{});
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
